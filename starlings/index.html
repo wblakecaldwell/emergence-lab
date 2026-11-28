@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="twilight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Murmuration — Starling Emergence</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="sky" aria-label="Interactive starling murmuration simulation"></canvas>
+
+  <header class="hud-top">
+    <div class="brand">
+      <h1>Murmuration</h1>
+      <span class="subtitle" id="flock-meta">850 starlings · k=7 topological</span>
+    </div>
+    <div class="top-actions">
+      <button id="btn-audio" class="icon-btn" type="button" aria-label="Toggle ambient wing audio" title="Ambient wind & wing whoosh" aria-pressed="false">
+        <svg class="icon-off" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <svg class="icon-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle simulation controls" title="Tune flock" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+          <circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <div class="panel-row">
+      <label for="slider-count">Flock size</label>
+      <span id="val-count">850</span>
+    </div>
+    <input id="slider-count" type="range" min="250" max="1400" step="50" value="850" />
+
+    <div class="panel-row">
+      <label for="slider-neighbors">Topological neighbors (k)</label>
+      <span id="val-neighbors">7</span>
+    </div>
+    <input id="slider-neighbors" type="range" min="3" max="14" step="1" value="7" />
+
+    <div class="panel-row">
+      <label for="slider-shimmer">Banking shimmer</label>
+      <span id="val-shimmer">100%</span>
+    </div>
+    <input id="slider-shimmer" type="range" min="0" max="160" step="10" value="100" />
+
+    <div class="panel-row">
+      <label for="slider-cohesion">Ribbon tightness</label>
+      <span id="val-cohesion">Medium</span>
+    </div>
+    <input id="slider-cohesion" type="range" min="50" max="160" step="10" value="100" />
+
+    <div class="panel-toggles">
+      <button id="btn-autohawk" class="toggle-chip active" type="button" aria-pressed="true">
+        <span class="chip-dot"></span>
+        <span>Auto-Hawk AI</span>
+      </button>
+      <button id="btn-dualflock" class="toggle-chip" type="button" aria-pressed="false">
+        <span class="chip-dot"></span>
+        <span>Dual-Flock Braid</span>
+      </button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-gust" class="pill-action" type="button">Trigger hawk dive</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint" aria-live="polite">
+    <span>Drag fast to slice the flock</span>
+    <span class="dot">·</span>
+    <span>Press &amp; hold for a rising thermal</span>
+  </div>
+
+  <nav class="theme-dock" aria-label="Visual atmosphere">
+    <button class="theme-btn active" type="button" data-theme-choice="twilight">
+      <span class="swatch swatch-twilight"></span>
+      <span>Golden-Hour Twilight</span>
+    </button>
+    <button class="theme-btn" type="button" data-theme-choice="sumie">
+      <span class="swatch swatch-sumie"></span>
+      <span>Sumi-e Mist</span>
+    </button>
+    <button class="theme-btn" type="button" data-theme-choice="stormlight">
+      <span class="swatch swatch-stormlight"></span>
+      <span>Stormlight</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
