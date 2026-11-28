@@ -21,6 +21,11 @@ let requireOutward = false;
 let ratePerSec = 10;
 let paperMode = false;
 
+// Chaos parameters (0 = Off for intervals)
+let decayIntervalSec = 5;
+let decayDurationSec = 2;
+let spawnIntervalSec = 8;
+
 // Simulation state (supports multiple balls sharing collision & thermal space)
 let balls = [];       // { id, originX, originY, openSlots, exhausted, seedIndices }
 let arrows = [];      // Shared across all balls
@@ -30,6 +35,8 @@ let arrowGrid = new Map(); // Midpoint spatial hash for fast neighbor/insulation
 const CELL_SIZE = 32;
 let nextBallTurn = 0;
 let accumulator = 0;
+let decayTimerSec = 0;
+let spawnTimerSec = 0;
 let lastTime = 0;
 let zoom = 1.0;
 let targetZoom = 1.0;
@@ -325,7 +332,7 @@ const TEMP_STOPS = [
   { t: 1.00, r: 255, g: 178, b: 56  },
 ];
 
-function tempToColor(t, isPaper) {
+function tempToRGB(t, isPaper) {
   const clamped = t < 0 ? 0 : t > 1 ? 1 : t;
   for (let i = 0; i < TEMP_STOPS.length - 1; i++) {
     const a = TEMP_STOPS[i];
@@ -340,20 +347,31 @@ function tempToColor(t, isPaper) {
         g *= 0.82;
         bl *= 0.88;
       }
-      return `rgb(${r | 0}, ${g | 0}, ${bl | 0})`;
+      return [r, g, bl];
     }
   }
-  return 'rgb(255, 178, 56)';
+  return [255, 178, 56];
 }
 
-function commitArrow(g, depth, ball, parentArrowIdx = -1) {
+function tempToColor(t, isPaper, whiteMix = 0, alpha = 1) {
+  const [r0, g0, b0] = tempToRGB(t, isPaper);
+  const r = (r0 + (255 - r0) * whiteMix) | 0;
+  const g = (g0 + (255 - g0) * whiteMix) | 0;
+  const b = (b0 + (255 - b0) * whiteMix) | 0;
+  return alpha >= 0.999 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
+}
+
+function commitArrow(g, depth, ball, parentArrowIdx = -1, isSeed = false) {
   const arrowIdx = arrows.length;
   g.depth = depth;
   g.ballId = ball.id;
   g.parentArrowIdx = parentArrowIdx;
+  g.isSeed = isSeed;
   g.bornAt = performance.now();
   g.temp = 0;
   g.targetTemp = 0;
+  g.decayStart = -1;
+  g.decayDuration = 0;
   g.neighbors = [];
 
   // Elastic spring displacement & velocity
@@ -487,6 +505,8 @@ function addOneArrowForBall(ball) {
     }
 
     const slot = ball.openSlots.splice(bestIdx, 1)[0];
+    const src = arrows[slot.arrowIdx];
+    if (!src || src.scarred || src.decayStart >= 0) continue;
     const placed = tryPlaceFromSlot(slot, ball);
     if (placed) {
       const parentDepth = arrows[slot.arrowIdx].depth;
@@ -538,7 +558,7 @@ function spawnBall(wx, wy) {
 
   balls.push(ball);
   for (let i = 0; i < 3; i++) {
-    const idx = commitArrow(seedGeoms[i], 0, ball, -1);
+    const idx = commitArrow(seedGeoms[i], 0, ball, -1, true);
     ball.seedIndices.push(idx);
   }
   // Connect the 3 seed arrows to each other so the center wiggles cohesively
@@ -568,9 +588,185 @@ function resetWorld(cx = W * 0.5, cy = H * 0.5) {
   arrowGrid.clear();
   nextBallTurn = 0;
   accumulator = 0;
+  decayTimerSec = 0;
+  spawnTimerSec = 0;
   zoom = 1.0;
   targetZoom = 1.0;
   spawnBall(cx, cy);
+}
+
+// --- Chaos: Smooth Fade-to-White Decay, Staggered Orphan Cascades, & Nearby Body Spawning ---
+function startArrowDecay(arrow, now, delayMs = 0) {
+  if (arrow.decayStart >= 0) return;
+  arrow.decayStart = now + delayMs;
+  arrow.decayDuration = Math.max(250, decayDurationSec * 1000);
+}
+
+function triggerRandomDecay(now) {
+  const eligible = [];
+  for (let i = 0; i < arrows.length; i++) {
+    if (arrows[i].decayStart < 0) eligible.push(i);
+  }
+  if (eligible.length === 0) return;
+  const pick = eligible[(Math.random() * eligible.length) | 0];
+  startArrowDecay(arrows[pick], now);
+}
+
+function spawnNearbyBody() {
+  if (balls.length === 0) {
+    spawnBall(W * 0.5, H * 0.5);
+    return;
+  }
+  if (balls.length >= 18) return;
+
+  const host = balls[(Math.random() * balls.length) | 0];
+  const minR = arrowLenCm * PX_PER_CM * 2.2;
+  let maxD = minR;
+  for (let i = 0; i < arrows.length; i++) {
+    const a = arrows[i];
+    if (a.ballId !== host.id) continue;
+    const d = Math.hypot(a.x2 - host.originX, a.y2 - host.originY);
+    if (d > maxD) maxD = d;
+  }
+
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const ang = Math.random() * Math.PI * 2;
+    const mult = 1.5 + Math.random() * 1.0; // 1.5x to 2.5x host radius
+    const wx = host.originX + Math.cos(ang) * maxD * mult;
+    const wy = host.originY + Math.sin(ang) * maxD * mult;
+    if (spawnBall(wx, wy)) return;
+  }
+}
+
+function removeArrowSet(removed, now, cascadeOrphans = false) {
+  if (removed.size === 0) return;
+
+  // Any arrow that loses a child can no longer grow new arrows on either side
+  const scarredOldParents = new Set();
+  for (const idx of removed) {
+    const p = arrows[idx].parentArrowIdx;
+    if (p >= 0 && !removed.has(p)) {
+      scarredOldParents.add(p);
+      arrows[p].scarred = true;
+    }
+  }
+
+  // Compact surviving arrows and remap indices cleanly
+  const oldToNew = new Int32Array(arrows.length);
+  oldToNew.fill(-1);
+  const kept = [];
+  const newlyOrphaned = [];
+
+  for (let i = 0; i < arrows.length; i++) {
+    if (!removed.has(i)) {
+      const a = arrows[i];
+      if (cascadeOrphans && a.parentArrowIdx >= 0 && removed.has(a.parentArrowIdx)) {
+        newlyOrphaned.push(a);
+      }
+      oldToNew[i] = kept.length;
+      kept.push(a);
+    }
+  }
+  arrows = kept;
+
+  // Rebuild segments, spatial grids, and neighbor links
+  segments = [];
+  spatialGrid.clear();
+  arrowGrid.clear();
+  const linkRadius = arrowLenCm * PX_PER_CM * 1.55;
+
+  for (let i = 0; i < arrows.length; i++) {
+    const a = arrows[i];
+    a.parentArrowIdx = a.parentArrowIdx >= 0 ? oldToNew[a.parentArrowIdx] : -1;
+    a.neighbors = [];
+    addArrowToMidpointGrid(i);
+    for (let s = 0; s < 3; s++) {
+      const segIdx = segments.length;
+      segments.push({ ...a.segs[s], arrowIdx: i, isShaft: s === 0 });
+      addSegmentToGrid(segIdx);
+    }
+  }
+
+  for (let i = 0; i < arrows.length; i++) {
+    const a = arrows[i];
+    const near = getNearbyArrows(a.mx, a.my, linkRadius);
+    for (let k = 0; k < near.length; k++) {
+      const j = near[k];
+      if (j !== i && !a.neighbors.includes(j)) a.neighbors.push(j);
+    }
+    if (a.parentArrowIdx >= 0) {
+      const p = a.parentArrowIdx;
+      if (!a.neighbors.includes(p)) a.neighbors.push(p);
+      if (!arrows[p].neighbors.includes(i)) arrows[p].neighbors.push(i);
+    }
+  }
+
+  // Remap openSlots & seedIndices on each ball, dropping any empty balls
+  const keptBalls = [];
+  const ballIdMap = new Int32Array(balls.length);
+  ballIdMap.fill(-1);
+  for (let b = 0; b < balls.length; b++) {
+    const ball = balls[b];
+    ball.seedIndices = ball.seedIndices.map((idx) => oldToNew[idx]).filter((idx) => idx >= 0);
+    ball.openSlots = ball.openSlots
+      .filter((slot) => oldToNew[slot.arrowIdx] >= 0 && !scarredOldParents.has(slot.arrowIdx))
+      .map((slot) => ({ ...slot, arrowIdx: oldToNew[slot.arrowIdx] }));
+    const hasArrows = arrows.some((a) => a.ballId === b);
+    if (hasArrows) {
+      ballIdMap[b] = keptBalls.length;
+      ball.id = keptBalls.length;
+      keptBalls.push(ball);
+    }
+  }
+  balls = keptBalls;
+  for (let i = 0; i < arrows.length; i++) {
+    arrows[i].ballId = ballIdMap[arrows[i].ballId];
+  }
+  if (balls.length > 0) nextBallTurn %= balls.length;
+
+  // Trigger staggered cascade decay (0.25-2.0s random delay) on every non-seed arrow that lost its parent
+  if (cascadeOrphans) {
+    for (let i = 0; i < newlyOrphaned.length; i++) {
+      const a = newlyOrphaned[i];
+      if (!a.isSeed && a.parentArrowIdx < 0) {
+        const delayMs = (0.25 + Math.random() * 1.75) * 1000;
+        startArrowDecay(a, now, delayMs);
+      }
+    }
+  }
+
+  recomputeTemperatures();
+  updateMeta();
+}
+
+function stepChaos(dtSec, now) {
+  if (decayIntervalSec > 0 && arrows.length > 0) {
+    decayTimerSec += dtSec;
+    if (decayTimerSec >= decayIntervalSec) {
+      decayTimerSec %= decayIntervalSec;
+      triggerRandomDecay(now);
+    }
+  }
+
+  if (spawnIntervalSec > 0) {
+    spawnTimerSec += dtSec;
+    if (spawnTimerSec >= spawnIntervalSec) {
+      spawnTimerSec %= spawnIntervalSec;
+      spawnNearbyBody();
+    }
+  }
+
+  // Collect any arrows whose decay animation has completed
+  const finished = new Set();
+  for (let i = 0; i < arrows.length; i++) {
+    const a = arrows[i];
+    if (a.decayStart >= 0 && now - a.decayStart >= a.decayDuration) {
+      finished.add(i);
+    }
+  }
+  if (finished.size > 0) {
+    removeArrowSet(finished, now, true);
+  }
 }
 
 // --- Elastic Spring Wiggle / Jiggle Physics ---
@@ -667,7 +863,7 @@ function drawBackground() {
   }
 }
 
-function draw() {
+function draw(now) {
   zoom += (targetZoom - zoom) * 0.035;
   stepElasticPhysics();
   drawBackground();
@@ -701,16 +897,36 @@ function draw() {
   for (let i = 0; i < arrows.length; i++) {
     const a = arrows[i];
     a.temp += (a.targetTemp - a.temp) * 0.045;
-    ctx.strokeStyle = tempToColor(a.temp, paperMode);
+
+    // Decay visual: smooth fade to white over 1s (capped at half duration), then fade away
+    let whiteMix = 0;
+    let alpha = 1;
+    if (a.decayStart >= 0 && now >= a.decayStart) {
+      const elapsed = now - a.decayStart;
+      const whiteMs = Math.min(1000, a.decayDuration * 0.5);
+      if (elapsed < whiteMs) {
+        whiteMix = elapsed / whiteMs;
+        alpha = 1;
+      } else {
+        whiteMix = 1;
+        const fadeMs = Math.max(1, a.decayDuration - whiteMs);
+        alpha = Math.max(0, 1 - (elapsed - whiteMs) / fadeMs);
+      }
+    }
+    ctx.strokeStyle = tempToColor(a.temp, paperMode, whiteMix, alpha);
 
     // Keep child arrow bases elastically glued to their parent's deformed midpoint!
     if (a.parentArrowIdx >= 0) {
       const p = arrows[a.parentArrowIdx];
       a.bx = (p.bx + p.ox) * 0.5;
       a.by = (p.by + p.oy) * 0.5;
-    } else {
+    } else if (a.isSeed) {
       a.bx = ballCenterOffX[a.ballId];
       a.by = ballCenterOffY[a.ballId];
+    } else {
+      // Orphaned arrow floats smoothly with its own elastic offset while decaying
+      a.bx = a.ox;
+      a.by = a.oy;
     }
 
     const x1 = a.x1 + a.bx;
@@ -737,14 +953,15 @@ function draw() {
     ctx.stroke();
   }
 
-  // Draw each ball's glowing thermal center dot
+  // Draw each ball's glowing thermal center dot (only while it still has seed arrows)
   const dotR = 2.4 / Math.pow(zoom, 0.45);
   for (let b = 0; b < balls.length; b++) {
     const ball = balls[b];
     const seeds = ball.seedIndices;
+    if (seeds.length === 0) continue;
     let coreTemp = 0;
     for (let k = 0; k < seeds.length; k++) coreTemp += arrows[seeds[k]].temp;
-    coreTemp /= Math.max(1, seeds.length);
+    coreTemp /= seeds.length;
 
     ctx.fillStyle = tempToColor(coreTemp, paperMode);
     ctx.beginPath();
@@ -829,75 +1046,7 @@ function pruneBranch(rootIdx) {
     p.ovy -= Math.sin(rootArrow.angle) * 4.5;
   }
 
-  // Compact surviving arrows and remap indices cleanly
-  const oldToNew = new Int32Array(arrows.length);
-  oldToNew.fill(-1);
-  const kept = [];
-  for (let i = 0; i < arrows.length; i++) {
-    if (!removed.has(i)) {
-      oldToNew[i] = kept.length;
-      kept.push(arrows[i]);
-    }
-  }
-  arrows = kept;
-
-  // Rebuild segments, spatial grids, and neighbor links
-  segments = [];
-  spatialGrid.clear();
-  arrowGrid.clear();
-  const linkRadius = arrowLenCm * PX_PER_CM * 1.55;
-
-  for (let i = 0; i < arrows.length; i++) {
-    const a = arrows[i];
-    a.parentArrowIdx = a.parentArrowIdx >= 0 ? oldToNew[a.parentArrowIdx] : -1;
-    a.neighbors = [];
-    addArrowToMidpointGrid(i);
-    for (let s = 0; s < 3; s++) {
-      const segIdx = segments.length;
-      segments.push({ ...a.segs[s], arrowIdx: i, isShaft: s === 0 });
-      addSegmentToGrid(segIdx);
-    }
-  }
-
-  for (let i = 0; i < arrows.length; i++) {
-    const a = arrows[i];
-    const near = getNearbyArrows(a.mx, a.my, linkRadius);
-    for (let k = 0; k < near.length; k++) {
-      const j = near[k];
-      if (j !== i && !a.neighbors.includes(j)) a.neighbors.push(j);
-    }
-    if (a.parentArrowIdx >= 0) {
-      const p = a.parentArrowIdx;
-      if (!a.neighbors.includes(p)) a.neighbors.push(p);
-      if (!arrows[p].neighbors.includes(i)) arrows[p].neighbors.push(i);
-    }
-  }
-
-  // Remap openSlots & seedIndices on each ball, dropping any empty balls
-  const keptBalls = [];
-  const ballIdMap = new Int32Array(balls.length);
-  ballIdMap.fill(-1);
-  for (let b = 0; b < balls.length; b++) {
-    const ball = balls[b];
-    ball.seedIndices = ball.seedIndices.map((idx) => oldToNew[idx]).filter((idx) => idx >= 0);
-    ball.openSlots = ball.openSlots
-      .filter((slot) => oldToNew[slot.arrowIdx] >= 0)
-      .map((slot) => ({ ...slot, arrowIdx: oldToNew[slot.arrowIdx] }));
-    if (ball.seedIndices.length > 0) {
-      ballIdMap[b] = keptBalls.length;
-      ball.id = keptBalls.length;
-      keptBalls.push(ball);
-    }
-  }
-  balls = keptBalls;
-  for (let i = 0; i < arrows.length; i++) {
-    arrows[i].ballId = ballIdMap[arrows[i].ballId];
-  }
-  if (balls.length > 0) nextBallTurn %= balls.length;
-
-  // Recompute thermal insulation so newly exposed interior arrows cool down to dark blue!
-  recomputeTemperatures();
-  updateMeta();
+  removeArrowSet(removed, performance.now(), false);
 }
 
 // Double-click a line to prune that branch (and expose cold interior),
@@ -914,30 +1063,34 @@ canvas.addEventListener('dblclick', (e) => {
 
 canvas.style.cursor = 'grab';
 
-// UI controls
+function rebuildSpatialGrid() {
+  spatialGrid.clear();
+  for (let i = 0; i < segments.length; i++) {
+    addSegmentToGrid(i);
+  }
+}
+
+// UI controls — live-update rules for all future arrows without resetting
 document.getElementById('sl-len').addEventListener('input', (e) => {
   arrowLenCm = Number(e.target.value);
   document.getElementById('val-len').textContent = `${arrowLenCm.toFixed(2)} cm`;
-  resetWorld(W * 0.5, H * 0.5);
 });
 
 document.getElementById('sl-head').addEventListener('input', (e) => {
   headLenCm = Number(e.target.value);
   document.getElementById('val-head').textContent = `${headLenCm.toFixed(2)} cm`;
-  resetWorld(W * 0.5, H * 0.5);
 });
 
 document.getElementById('sl-min').addEventListener('input', (e) => {
   minLenRatio = Number(e.target.value) / 100;
   document.getElementById('val-min').textContent = `${e.target.value}%`;
-  resetWorld(W * 0.5, H * 0.5);
 });
 
 document.getElementById('sl-gap').addEventListener('input', (e) => {
   clearanceCm = Number(e.target.value);
   clearancePx = clearanceCm * PX_PER_CM;
   document.getElementById('val-gap').textContent = `${clearanceCm.toFixed(2)} cm`;
-  resetWorld(W * 0.5, H * 0.5);
+  rebuildSpatialGrid();
 });
 
 const slAngMin = document.getElementById('sl-ang-min');
@@ -951,7 +1104,6 @@ slAngMin.addEventListener('input', (e) => {
     document.getElementById('val-ang-max').textContent = `${maxAngleDeg}°`;
   }
   document.getElementById('val-ang-min').textContent = `${minAngleDeg}°`;
-  resetWorld(W * 0.5, H * 0.5);
 });
 
 slAngMax.addEventListener('input', (e) => {
@@ -962,7 +1114,6 @@ slAngMax.addEventListener('input', (e) => {
     document.getElementById('val-ang-min').textContent = `${minAngleDeg}°`;
   }
   document.getElementById('val-ang-max').textContent = `${maxAngleDeg}°`;
-  resetWorld(W * 0.5, H * 0.5);
 });
 
 document.getElementById('sl-rate').addEventListener('input', (e) => {
@@ -973,7 +1124,23 @@ document.getElementById('sl-rate').addEventListener('input', (e) => {
 
 document.getElementById('chk-outward').addEventListener('change', (e) => {
   requireOutward = e.target.checked;
-  resetWorld(W * 0.5, H * 0.5);
+});
+
+document.getElementById('sl-decay-int').addEventListener('input', (e) => {
+  decayIntervalSec = Number(e.target.value);
+  decayTimerSec = 0;
+  document.getElementById('val-decay-int').textContent = decayIntervalSec === 0 ? 'Off' : `${decayIntervalSec}s`;
+});
+
+document.getElementById('sl-decay-dur').addEventListener('input', (e) => {
+  decayDurationSec = Number(e.target.value);
+  document.getElementById('val-decay-dur').textContent = `${decayDurationSec.toFixed(1)}s`;
+});
+
+document.getElementById('sl-spawn-int').addEventListener('input', (e) => {
+  spawnIntervalSec = Number(e.target.value);
+  spawnTimerSec = 0;
+  document.getElementById('val-spawn-int').textContent = spawnIntervalSec === 0 ? 'Off' : `${spawnIntervalSec}s`;
 });
 
 document.querySelectorAll('#style-chips .chip').forEach((btn) => {
@@ -986,6 +1153,40 @@ document.querySelectorAll('#style-chips .chip').forEach((btn) => {
 });
 
 const shell = initShell({ onReset: () => resetWorld(W * 0.5, H * 0.5) });
+
+// Help popover toggle (mutually exclusive with controls panel)
+const btnHelp = document.getElementById('btn-help');
+const helpPanel = document.getElementById('help-panel');
+const btnPanel = document.getElementById('btn-panel');
+const controlPanel = document.getElementById('control-panel');
+
+function setHelpOpen(open) {
+  helpPanel.hidden = !open;
+  btnHelp.setAttribute('aria-expanded', String(open));
+  if (open && controlPanel && !controlPanel.hidden) {
+    controlPanel.hidden = true;
+    btnPanel.setAttribute('aria-expanded', 'false');
+  }
+}
+
+btnHelp.addEventListener('click', () => setHelpOpen(helpPanel.hidden));
+btnPanel.addEventListener('click', () => {
+  if (!helpPanel.hidden) setHelpOpen(false);
+});
+
+window.addEventListener('keydown', (e) => {
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+  if (e.key === '?' || e.key === 'h' || e.key === 'H') {
+    setHelpOpen(helpPanel.hidden);
+  } else if (e.key === 'Escape') {
+    setHelpOpen(false);
+    if (controlPanel && !controlPanel.hidden) {
+      controlPanel.hidden = true;
+      btnPanel.setAttribute('aria-expanded', 'false');
+    }
+  }
+});
+
 window.addEventListener('resize', resize);
 resize();
 
@@ -1004,9 +1205,10 @@ function loop(now) {
       else break;
     }
     if (added > 0) updateMeta();
+    stepChaos(dtSec, now);
   }
 
-  draw();
+  draw(now);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

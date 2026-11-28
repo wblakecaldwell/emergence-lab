@@ -19,6 +19,82 @@
       --shadow: 0 10px 28px rgba(30, 26, 18, 0.14);
     }
     html[data-paper="true"] .brand { text-shadow: none; }
+    .help-title {
+      margin: 0 0 4px 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--hud-text);
+    }
+    .help-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .help-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: var(--hud-muted);
+    }
+    .help-kbd {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--hud-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--hud-text);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    html[data-paper="true"] .help-kbd {
+      background: rgba(24, 30, 46, 0.06);
+    }
+    .help-desc {
+      text-align: right;
+      line-height: 1.3;
+    }
+    .thermal-key {
+      margin-top: 6px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    html[data-paper="true"] .thermal-key {
+      border-top-color: rgba(24, 30, 46, 0.12);
+    }
+    .thermal-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1e40af 0%, #7c2266 28%, #e2262e 56%, #f97316 82%, #ffb238 100%);
+    }
+    .thermal-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      color: var(--hud-muted);
+    }
+    .panel-section-title {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    html[data-paper="true"] .panel-section-title {
+      border-top-color: rgba(24, 30, 46, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -33,7 +109,14 @@
       </div>
     </div>
     <div class="top-actions">
-      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+      <button id="btn-help" class="icon-btn" type="button" aria-label="Show actions and help" title="Actions & help (?)" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.1-2.5 3.7"></path>
+          <circle cx="12" cy="17.2" r="0.7" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </button>
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" title="Controls" aria-expanded="false">
         <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
           <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
@@ -43,17 +126,37 @@
     </div>
   </header>
 
+  <aside id="help-panel" class="panel" hidden>
+    <h2 class="help-title">Actions</h2>
+    <ul class="help-list">
+      <li><span class="help-kbd">Drag</span><span class="help-desc">Wiggle &amp; jiggle arrows</span></li>
+      <li><span class="help-kbd">2&times; Click line</span><span class="help-desc">Prune branch &amp; cool core</span></li>
+      <li><span class="help-kbd">2&times; Click space</span><span class="help-desc">Spawn another ball</span></li>
+      <li><span class="help-kbd">Space</span><span class="help-desc">Pause / resume growth</span></li>
+      <li><span class="help-kbd">R</span><span class="help-desc">Reset to single ball</span></li>
+      <li><span class="help-kbd">? / H</span><span class="help-desc">Toggle this help card</span></li>
+    </ul>
+    <div class="thermal-key">
+      <div class="panel-row" style="margin-top:0;"><label>Thermal Insulation</label></div>
+      <div class="thermal-bar"></div>
+      <div class="thermal-labels">
+        <span>Cold outer rim</span>
+        <span>Insulated core</span>
+      </div>
+    </div>
+  </aside>
+
   <aside id="control-panel" class="panel" hidden>
     <p class="panel-note">Starts with 3 arrows at 120°. Each new arrow grows from the open midpoint closest to the center, pointing outward with fixed arrowheads, shortening if needed so no two lines ever touch or cross.</p>
 
-    <div class="panel-row"><label for="sl-len">Arrow length</label><span id="val-len">0.60 cm</span></div>
+    <div class="panel-row"><label for="sl-min">Min arrow length</label><span id="val-min">50%</span></div>
+    <input id="sl-min" type="range" min="25" max="100" step="5" value="50" />
+
+    <div class="panel-row"><label for="sl-len">Max arrow length</label><span id="val-len">0.60 cm</span></div>
     <input id="sl-len" type="range" min="0.30" max="1.60" step="0.05" value="0.60" />
 
     <div class="panel-row"><label for="sl-head">Arrowhead length</label><span id="val-head">0.20 cm</span></div>
     <input id="sl-head" type="range" min="0.08" max="0.55" step="0.02" value="0.20" />
-
-    <div class="panel-row"><label for="sl-min">Min arrow length</label><span id="val-min">50%</span></div>
-    <input id="sl-min" type="range" min="25" max="100" step="5" value="50" />
 
     <div class="panel-row"><label for="sl-gap">Min line gap</label><span id="val-gap">0.10 cm</span></div>
     <input id="sl-gap" type="range" min="0.02" max="0.35" step="0.01" value="0.10" />
@@ -72,7 +175,18 @@
       <input id="chk-outward" type="checkbox" style="accent-color: var(--accent); width:15px; height:15px; cursor:pointer;" />
     </label>
 
-    <div class="panel-row"><label>Canvas style</label></div>
+    <div class="panel-section-title">Chaos</div>
+
+    <div class="panel-row"><label for="sl-decay-int">Decay interval</label><span id="val-decay-int">5s</span></div>
+    <input id="sl-decay-int" type="range" min="0" max="30" step="1" value="5" />
+
+    <div class="panel-row"><label for="sl-decay-dur">Decay duration</label><span id="val-decay-dur">2.0s</span></div>
+    <input id="sl-decay-dur" type="range" min="0.5" max="10" step="0.5" value="2" />
+
+    <div class="panel-row"><label for="sl-spawn-int">New body interval</label><span id="val-spawn-int">8s</span></div>
+    <input id="sl-spawn-int" type="range" min="0" max="30" step="1" value="8" />
+
+    <div class="panel-row" style="margin-top:6px;"><label>Canvas style</label></div>
     <div class="panel-chips" id="style-chips">
       <button class="chip active" data-paper="false" type="button">Dark Ink</button>
       <button class="chip" data-paper="true" type="button">Notebook Paper</button>
