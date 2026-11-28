@@ -26,6 +26,8 @@ const WARMUP_MS = {
   'ant-colony': 2800,
   'slime-mold': 2400,
   'living-image': 3200,
+  'nca-baseline': 1800,
+  'nca-lab': 1800,
   'particle-life': 2000,
   'termite-mound': 2400,
   'reaction-diffusion': 2600,

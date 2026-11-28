@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "gecko",
+    "label": "Gecko",
+    "accent": "#7cf3a0",
+    "metrics": {
+      "growLoss": 0.00236,
+      "healLoss": 0.0017
+    }
+  },
+  {
+    "slug": "butterfly",
+    "label": "Butterfly",
+    "accent": "#60a5fa",
+    "metrics": {
+      "growLoss": 0.00368,
+      "healLoss": 0.00465
+    }
+  },
+  {
+    "slug": "octopus",
+    "label": "Octopus",
+    "accent": "#ff70a6",
+    "metrics": {
+      "growLoss": 0.0062,
+      "healLoss": 0.01391
+    }
+  },
+  {
+    "slug": "fish",
+    "label": "Tropical Fish",
+    "accent": "#38bdf8",
+    "metrics": {
+      "growLoss": 0.00446,
+      "healLoss": 0.00738
+    }
+  },
+  {
+    "slug": "mushroom",
+    "label": "Toadstool",
+    "accent": "#f87171",
+    "metrics": {
+      "growLoss": 0.01617,
+      "healLoss": 0.03106
+    }
+  },
+  {
+    "slug": "owl",
+    "label": "Owl",
+    "accent": "#f3b562",
+    "metrics": {
+      "growLoss": 0.00546,
+      "healLoss": 0.02206
+    }
+  },
+  {
+    "slug": "lotus",
+    "label": "Lotus",
+    "accent": "#f472b6",
+    "metrics": {
+      "growLoss": 0.00591,
+      "healLoss": 0.00829
+    }
+  },
+  {
+    "slug": "bonsai",
+    "label": "Tree",
+    "accent": "#4ade80",
+    "metrics": {
+      "growLoss": 0.00452,
+      "healLoss": 0.01563
+    }
+  },
+  {
+    "slug": "rocket",
+    "label": "Rocket",
+    "accent": "#fb923c",
+    "metrics": {
+      "growLoss": 0.00364,
+      "healLoss": 0.00384
+    }
+  },
+  {
+    "slug": "ladybug",
+    "label": "Ladybug",
+    "accent": "#ef4444",
+    "metrics": {
+      "growLoss": 0.00679,
+      "healLoss": 0.01879
+    }
+  }
+]

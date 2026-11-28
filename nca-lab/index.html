@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Living Petri Dish (NCA Lab) — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>
+    :root { --accent: #63f5d0; }
+
+    .switch-link {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--hud-border);
+      background: var(--hud-bg);
+      color: var(--hud-text);
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-decoration: none;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+    .switch-link:hover {
+      background: var(--hud-active-bg);
+      border-color: var(--hud-active-border);
+    }
+
+    .panel {
+      width: 294px;
+    }
+
+    .section-label {
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--hud-muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+    .model-grid .chip {
+      justify-content: flex-start;
+      padding: 5px 8px;
+      font-size: 0.71rem;
+    }
+    .model-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--hud-text);
+      padding: 4px 0;
+    }
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Bottom floating surgical tool dock */
+    .tool-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--hud-border);
+      background: rgba(14, 17, 28, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      z-index: 12;
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--hud-muted);
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .tool-btn:hover {
+      color: var(--hud-text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .tool-btn.active {
+      color: #090b12;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .tool-kbd {
+      font-size: 0.65rem;
+      opacity: 0.72;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+    .graft-status {
+      font-size: 0.7rem;
+      color: var(--accent);
+      padding: 0 8px;
+      white-space: nowrap;
+    }
+
+    /* Cell Microscope floating card */
+    .microscope-card {
+      position: fixed;
+      bottom: 76px;
+      left: 20px;
+      width: 248px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--hud-border);
+      background: rgba(14, 17, 28, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      z-index: 12;
+      font-size: 0.72rem;
+    }
+    .microscope-card[hidden] {
+      display: none;
+    }
+    .micro-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      color: var(--hud-text);
+      font-weight: 600;
+    }
+    .micro-coord {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .micro-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .micro-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 14px);
+      grid-template-rows: repeat(3, 14px);
+      gap: 2px;
+      padding: 3px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .micro-3x3 span {
+      display: block;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .micro-3x3 span.center {
+      outline: 1px solid var(--accent);
+    }
+    .micro-caption {
+      font-size: 0.68rem;
+      line-height: 1.38;
+      color: var(--hud-muted);
+    }
+    .ch-bars {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 2px;
+      height: 46px;
+      align-items: center;
+      padding: 4px 2px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .ch-col {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ch-bar {
+      position: absolute;
+      width: 100%;
+      border-radius: 2px;
+    }
+    .ch-legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 0.63rem;
+      color: var(--hud-muted);
+    }
+
+    .gesture-hint {
+      bottom: 72px;
+    }
+
+    .error-banner {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 12, 20, 0.94);
+      color: #f87171;
+      padding: 24px;
+      text-align: center;
+      z-index: 50;
+      font-size: 0.95rem;
+    }
+
+    html.capture-mode .tool-dock,
+    html.capture-mode .microscope-card {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+  <div id="error-banner" class="error-banner"></div>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Living Petri Dish</h1>
+        <span class="subtitle" id="demo-meta">144×144 Open NCA Lab · Loading…</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a class="switch-link" href="../nca-baseline/index.html">&larr; Baseline NCA</a>
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel">
+    <p class="panel-note">
+      Open 144&times;144 Neural CA petri dish. Plant colonies, graft living 16-channel tissue, paint walls, rotate perception, or switch DNA mid-life to watch live metamorphosis.
+    </p>
+
+    <div class="section-label">Active DNA Genome</div>
+    <div class="model-grid" id="model-chips"></div>
+
+    <label class="toggle-row" style="margin-top:4px;">
+      <span>Live Metamorphosis (morph on swap)</span>
+      <input id="chk-morph" type="checkbox" checked />
+    </label>
+
+    <div class="section-label">Vision Mode</div>
+    <div class="panel-chips" id="view-chips">
+      <button class="chip active" data-view="0" type="button">Organism</button>
+      <button class="chip" data-view="1" type="button">Morphogen X-Ray</button>
+      <button class="chip" data-view="2" type="button">Split</button>
+      <button class="chip" data-view="3" type="button">Wound Waves</button>
+    </div>
+
+    <div id="split-wrap" hidden>
+      <div class="panel-row">
+        <label for="slider-split">Split Divider</label>
+        <span id="val-split">50%</span>
+      </div>
+      <input id="slider-split" type="range" min="10" max="90" step="1" value="50" />
+    </div>
+
+    <div class="section-label">Steerable Perception</div>
+    <div class="panel-row">
+      <label for="slider-angle">Growth Angle</label>
+      <span id="val-angle">0°</span>
+    </div>
+    <input id="slider-angle" type="range" min="0" max="360" step="1" value="0" />
+
+    <label class="toggle-row">
+      <span>Auto-Rotate Perception Field</span>
+      <input id="chk-spin" type="checkbox" />
+    </label>
+
+    <div class="panel-row">
+      <label for="slider-brush">Brush / Graft Radius</label>
+      <span id="val-brush">9 px</span>
+    </div>
+    <input id="slider-brush" type="range" min="3" max="20" step="1" value="9" />
+
+    <div class="panel-row">
+      <label for="slider-speed">Sim Speed</label>
+      <span id="val-speed">2 steps/f</span>
+    </div>
+    <input id="slider-speed" type="range" min="1" max="6" step="1" value="2" />
+
+    <div class="panel-chips" style="margin-top:4px;">
+      <button id="btn-colony" class="chip" type="button">Plant 3-Seed Colony</button>
+      <button id="btn-clear-walls" class="chip" type="button">Clear Walls</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">1px Seed</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <aside id="microscope" class="microscope-card" hidden>
+    <div class="micro-head">
+      <span>Cell Microscope (16 ch)</span>
+      <span id="micro-coord" class="micro-coord">(0, 0)</span>
+    </div>
+    <div class="micro-top">
+      <div id="micro-3x3" class="micro-3x3"></div>
+      <div class="micro-caption">
+        Each cell only senses this 3&times;3 patch (RGBA + 12 hidden morphogens). No coordinates or stencil exist.
+      </div>
+    </div>
+    <div id="ch-bars" class="ch-bars"></div>
+    <div class="ch-legend">
+      <span>R G B A</span>
+      <span>12 Hidden Morphogen Channels</span>
+    </div>
+  </aside>
+
+  <nav class="tool-dock" id="tool-dock" aria-label="Petri dish tools">
+    <button class="tool-btn active" data-tool="slice" type="button">Slice <span class="tool-kbd">1</span></button>
+    <button class="tool-btn" data-tool="seed" type="button">Plant Seed <span class="tool-kbd">2</span></button>
+    <button class="tool-btn" data-tool="graft" type="button">Graft <span class="tool-kbd">3</span></button>
+    <button class="tool-btn" data-tool="wall" type="button">Wall <span class="tool-kbd">4</span></button>
+    <button class="tool-btn" data-tool="inspect" type="button">Microscope <span class="tool-kbd">5</span></button>
+    <span id="graft-sep" class="dock-sep" hidden></span>
+    <span id="graft-status" class="graft-status" hidden>Click organism to scoop</span>
+    <button id="btn-rescoop" class="tool-btn" type="button" hidden>Re-scoop</button>
+  </nav>
+
+  <div id="gesture-hint" class="gesture-hint">Slice to heal · Switch DNA to morph live · Use dock below to plant colonies, graft tissue, or inspect cells</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

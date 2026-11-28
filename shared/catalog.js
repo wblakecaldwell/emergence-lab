@@ -40,6 +40,22 @@ export const DEMOS = [
     emergence: 'A recognizable, self-healing image woven without a blueprint.',
   },
   {
+    slug: 'nca-baseline',
+    title: 'Growing Neural CA',
+    category: 'Artificial Life',
+    accent: '#7cf3a0',
+    rule: 'Every cell runs the same 8,320-weight neural net on its 3×3 neighbors.',
+    emergence: '10 creatures grow from 1 pixel and genuinely self-heal with zero hidden stencil.',
+  },
+  {
+    slug: 'nca-lab',
+    title: 'Living Petri Dish (NCA Lab)',
+    category: 'Artificial Life',
+    accent: '#63f5d0',
+    rule: '16-channel local Neural CA in an open 144×144 steerable petri dish.',
+    emergence: 'Colonies, live DNA metamorphosis, tissue grafting, and morphogen X-ray waves.',
+  },
+  {
     slug: 'particle-life',
     title: 'Particle Life',
     category: 'Artificial Life',
