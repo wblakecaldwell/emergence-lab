@@ -2,6 +2,8 @@
 
 A growing collection of interactive browser-based emergence simulations where simple local rules produce complex, planned-looking global behavior. Every simulation is self-contained HTML5 Canvas + vanilla JavaScript with zero build step.
 
+**Try all of these live:** [blakecaldwell.net/emergence-lab](https://blakecaldwell.net/emergence-lab)
+
 ## Running Locally
 
 Because the simulations use ES modules, serve the repository with any static HTTP server:
