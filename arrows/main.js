@@ -18,7 +18,7 @@ let clearancePx = clearanceCm * PX_PER_CM;
 let minAngleDeg = 30;
 let maxAngleDeg = 75;
 let requireOutward = false;
-let ratePerSec = 10;
+let ratePerSec = 30;
 let paperMode = false;
 
 // Chaos parameters (0 = Off for intervals)
