@@ -1,7 +1,11 @@
 /**
  * Shared lightweight shell utilities for emergence demos.
- * Handles capture mode (?capture=1), control panel toggle, pause/reset, and canvas sizing.
+ * Handles capture mode (?capture=1), control panel toggle, pause/reset, collapsible guide, and canvas sizing.
  */
+
+import { initGuide } from './demo-guide.js';
+
+export { initGuide };
 
 export function initCaptureMode() {
   const params = new URLSearchParams(window.location.search);
@@ -16,8 +20,10 @@ export function initShell({
   onPauseToggle,
   onReset,
   hintTimeoutMs = 6500,
+  slug,
 } = {}) {
-  initCaptureMode();
+  const isCapture = initCaptureMode();
+  const guide = isCapture ? null : initGuide(slug);
 
   const btnPanel = document.getElementById('btn-panel');
   const panel = document.getElementById('control-panel');
@@ -73,6 +79,7 @@ export function initShell({
 
   return {
     isPaused: () => paused,
+    guide,
     setMeta: (text) => {
       const el = document.getElementById('demo-meta');
       if (el) el.textContent = text;

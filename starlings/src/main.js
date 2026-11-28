@@ -2,6 +2,9 @@ import { THEMES, THEME_ORDER } from './themes.js';
 import { StarlingFlock } from './flock.js';
 import { MurmurationRenderer } from './renderer.js';
 import { MurmurationAudio } from './audio.js';
+import { initGuide } from '../../shared/demo-guide.js';
+
+initGuide('starlings');
 
 const canvas = document.getElementById('sky');
 const metaEl = document.getElementById('flock-meta');

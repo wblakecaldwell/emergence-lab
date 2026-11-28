@@ -195,7 +195,7 @@ async function main() {
         await cdp.send('Runtime.evaluate', {
           expression: `
             const st = document.createElement('style');
-            st.textContent = '.hud-top,.theme-dock,.gesture-hint,.panel{display:none!important}';
+            st.textContent = '.hud-top,.theme-dock,.gesture-hint,.panel,.demo-guide{display:none!important}';
             document.head.appendChild(st);
           `,
         });
