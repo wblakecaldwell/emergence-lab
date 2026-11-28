@@ -68,8 +68,45 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: 12px;
   pointer-events: none;
   z-index: 10;
+}
+
+.hud-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.back-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--hud-border);
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.back-btn:hover {
+  background: var(--hud-active-bg);
+  border-color: var(--hud-active-border);
+}
+
+.back-btn:active {
+  transform: scale(0.96);
 }
 
 .brand {
