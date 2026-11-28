@@ -25,7 +25,6 @@ const WARMUP_MS = {
   'starlings': 1800,
   'ant-colony': 2800,
   'slime-mold': 2400,
-  'living-image': 3200,
   'nca-baseline': 1800,
   'nca-lab': 1800,
   'particle-life': 2000,

@@ -32,14 +32,6 @@ export const DEMOS = [
     emergence: 'Self-optimizing organic transit networks.',
   },
   {
-    slug: 'living-image',
-    title: 'Blind Swarm Image',
-    category: 'Growth & Morphogenesis',
-    accent: '#ff70a6',
-    rule: 'Agents see only their immediate neighborhood & local scent.',
-    emergence: 'A recognizable, self-healing image woven without a blueprint.',
-  },
-  {
     slug: 'nca-baseline',
     title: 'Growing Neural CA',
     category: 'Artificial Life',
