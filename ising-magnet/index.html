@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ising Phase Transition — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #f472b6; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Ising Phase Transition</h1>
+        <span class="subtitle" id="demo-meta">T = 2.27 (Critical Point) · fractal domains</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Each tiny atomic spin only feels its 4 immediate neighbors. Below T = 2.27 they lock into unified magnetic domains; above it they dissolve into noise; right at T = 2.27, fractal islands boil at every scale.</p>
+
+    <div class="panel-row"><label for="sl-temp">Temperature (T)</label><span id="val-temp">2.27</span></div>
+    <input id="sl-temp" type="range" min="1.2" max="3.8" step="0.01" value="2.27" />
+
+    <div class="panel-chips">
+      <button class="chip" data-t="1.65" type="button">Frozen (1.65)</button>
+      <button class="chip active" data-t="2.27" type="button">Critical (2.27)</button>
+      <button class="chip" data-t="3.30" type="button">Hot (3.30)</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Scramble</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Drag to flip magnetic regions · Slide Temperature across 2.27 to see the phase transition</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

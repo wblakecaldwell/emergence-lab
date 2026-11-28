@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Abelian Sandpile — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #f59e0b; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Abelian Sandpile</h1>
+        <span class="subtitle" id="demo-meta">Self-organized criticality · topple at 4 grains</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Whenever a cell holds 4 or more grains of sand, it topples 1 grain to each of its 4 orthogonal neighbors. A single central pile unfolds into an intricate, stained-glass fractal mandala.</p>
+
+    <div class="panel-row"><label>Color palette</label></div>
+    <div class="panel-chips" id="pal-chips">
+      <button class="chip active" data-pal="amber" type="button">Stained Gold</button>
+      <button class="chip" data-pal="ocean" type="button">Deep Reef</button>
+      <button class="chip" data-pal="neon" type="button">Ultraviolet</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">New Pile</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click anywhere to drop 4,000 more grains and trigger a fresh fractal avalanche</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

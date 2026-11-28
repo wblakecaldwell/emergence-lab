@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lenia Microbes — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #c084fc; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Lenia Microbes</h1>
+        <span class="subtitle" id="demo-meta">Continuous cellular life · smooth ring kernel</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">A smooth, continuous cousin of Game of Life. Each cell integrates a ring-shaped local neighborhood and grows or shrinks smoothly — giving rise to pulsing, swimming, amoeba-like digital lifeforms.</p>
+
+    <div class="panel-row"><label for="sl-mu">Growth center (μ)</label><span id="val-mu">0.26</span></div>
+    <input id="sl-mu" type="range" min="0.16" max="0.38" step="0.005" value="0.26" />
+
+    <div class="panel-row"><label for="sl-sigma">Growth width (σ)</label><span id="val-sigma">0.062</span></div>
+    <input id="sl-sigma" type="range" min="0.025" max="0.100" step="0.002" value="0.062" />
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reseed</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click anywhere to spawn a new Lenia microbe in the petri dish</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

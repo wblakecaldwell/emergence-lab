@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frost & Lightning (DLA) — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #7dd3fc; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Frost &amp; Lightning (DLA)</h1>
+        <span class="subtitle" id="demo-meta">Diffusion-limited aggregation</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Particles wander randomly until they bump into the frozen cluster and stick. Because protruding tips catch walkers first, pure random walks sculpt delicate branching frost and lightning.</p>
+
+    <div class="panel-row"><label for="sl-stick">Stickiness</label><span id="val-stick">100%</span></div>
+    <input id="sl-stick" type="range" min="15" max="100" step="5" value="100" />
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Clear</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click anywhere to plant an additional crystal seed</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

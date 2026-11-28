@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Particle Life — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #7cf3a0; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Particle Life</h1>
+        <span class="subtitle" id="demo-meta">900 particles · 5 species · asymmetric forces</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Five colors of particles obey a simple 5x5 attraction/repulsion table at short range. Because A can chase B while B flees A, lifeless dots self-assemble into swimming gliders, snakes, and cellular membranes.</p>
+
+    <div class="panel-row"><label>Chemistry preset</label></div>
+    <div class="panel-chips" id="preset-chips">
+      <button class="chip active" data-preset="snakes" type="button">Snakes</button>
+      <button class="chip" data-preset="cells" type="button">Membranes</button>
+      <button class="chip" data-preset="orbits" type="button">Orbits</button>
+      <button class="chip" data-preset="random" type="button">Randomize</button>
+    </div>
+
+    <div class="panel-row"><label for="sl-radius">Interaction range</label><span id="val-radius">85 px</span></div>
+    <input id="sl-radius" type="range" min="45" max="150" step="5" value="85" />
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Respawn</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Drag through the soup to stir particles · Try Randomize in controls for new lifeforms</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

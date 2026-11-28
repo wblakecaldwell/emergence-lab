@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Arrows — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>
+    :root { --accent: #f9a8d4; }
+    html[data-paper="true"] {
+      --bg: #f6f1e7;
+      --hud-bg: rgba(246, 241, 231, 0.78);
+      --hud-border: rgba(30, 36, 52, 0.16);
+      --hud-text: rgba(24, 30, 46, 0.92);
+      --hud-muted: rgba(58, 66, 86, 0.68);
+      --hud-active-bg: rgba(24, 30, 46, 0.1);
+      --hud-active-border: rgba(24, 30, 46, 0.34);
+      --accent: #2563eb;
+      --shadow: 0 10px 28px rgba(30, 26, 18, 0.14);
+    }
+    html[data-paper="true"] .brand { text-shadow: none; }
+  </style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Arrows</h1>
+        <span class="subtitle" id="demo-meta">3 arrows · 10/sec · no intersections</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Starts with 3 arrows at 120°. Each new arrow grows from the open midpoint closest to the center, pointing outward with fixed arrowheads, shortening if needed so no two lines ever touch or cross.</p>
+
+    <div class="panel-row"><label for="sl-len">Arrow length</label><span id="val-len">0.60 cm</span></div>
+    <input id="sl-len" type="range" min="0.30" max="1.60" step="0.05" value="0.60" />
+
+    <div class="panel-row"><label for="sl-head">Arrowhead length</label><span id="val-head">0.20 cm</span></div>
+    <input id="sl-head" type="range" min="0.08" max="0.55" step="0.02" value="0.20" />
+
+    <div class="panel-row"><label for="sl-min">Min arrow length</label><span id="val-min">50%</span></div>
+    <input id="sl-min" type="range" min="25" max="100" step="5" value="50" />
+
+    <div class="panel-row"><label for="sl-gap">Min line gap</label><span id="val-gap">0.10 cm</span></div>
+    <input id="sl-gap" type="range" min="0.02" max="0.35" step="0.01" value="0.10" />
+
+    <div class="panel-row"><label for="sl-ang-min">Min new arrow angle</label><span id="val-ang-min">30°</span></div>
+    <input id="sl-ang-min" type="range" min="10" max="160" step="1" value="30" />
+
+    <div class="panel-row"><label for="sl-ang-max">Max new arrow angle</label><span id="val-ang-max">75°</span></div>
+    <input id="sl-ang-max" type="range" min="15" max="170" step="1" value="75" />
+
+    <div class="panel-row"><label for="sl-rate">Growth rate</label><span id="val-rate">10 / sec</span></div>
+    <input id="sl-rate" type="range" min="1" max="60" step="1" value="10" />
+
+    <label class="panel-row" for="chk-outward" style="cursor:pointer; align-items:center; margin-top:4px;">
+      <span>Point away from center</span>
+      <input id="chk-outward" type="checkbox" style="accent-color: var(--accent); width:15px; height:15px; cursor:pointer;" />
+    </label>
+
+    <div class="panel-row"><label>Canvas style</label></div>
+    <div class="panel-chips" id="style-chips">
+      <button class="chip active" data-paper="false" type="button">Dark Ink</button>
+      <button class="chip" data-paper="true" type="button">Notebook Paper</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Redraw</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Drag to wiggle · Double-click a line to prune &amp; cool · Double-click empty space for a new ball</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
