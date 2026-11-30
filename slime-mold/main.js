@@ -1,4 +1,4 @@
-import { initShell } from '../shared/demo-shell.js';
+import { initShell, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -198,9 +198,13 @@ const shell = initShell({ onReset: seedAgents });
 window.addEventListener('resize', resize);
 resize();
 
-function loop() {
-  if (!shell.isPaused()) step();
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 1);
+  if (!shell.isPaused()) {
+    for (let s = 0; s < steps; s++) step();
+  }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

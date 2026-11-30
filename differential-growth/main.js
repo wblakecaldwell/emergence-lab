@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -516,14 +516,15 @@ const shell = initShell({ onReset: resetWorld, slug: 'differential-growth' });
 window.addEventListener('resize', handleResize);
 handleResize();
 
-function loop() {
-  if (!shell.isPaused()) {
-    stepSim(false);
-    stepSim(false);
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 2);
+  if (!shell.isPaused() && steps > 0) {
+    for (let s = 0; s < steps; s++) stepSim(false);
     frameCount++;
     if (frameCount % 12 === 0) updateMeta();
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

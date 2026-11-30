@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget, createFrameClock } from '../shared/demo-shell.js';
 import { NCAEngine } from '../shared/nca-engine.js';
 
 const canvas = document.getElementById('sim');
@@ -304,15 +304,19 @@ async function init() {
     }
 
     let frame = 0;
-    function loop() {
+    const consumeSteps = createStepBudget();
+    const tickFrame = createFrameClock();
+    function loop(now) {
+      const dtScale = tickFrame(now);
+      const steps = consumeSteps(now, stepsPerFrame);
       if (!shell.isPaused()) {
         if (chkSpin.checked) {
-          engine.angle = (engine.angle + 0.008) % (Math.PI * 2);
+          engine.angle = (engine.angle + 0.008 * dtScale) % (Math.PI * 2);
           const deg = Math.round((engine.angle * 180) / Math.PI);
           sliderAngle.value = String(deg);
           valAngle.textContent = `${deg}°`;
         }
-        engine.step(stepsPerFrame);
+        if (steps > 0) engine.step(steps);
       }
       engine.render();
       if (++frame % 12 === 0) {
@@ -320,7 +324,7 @@ async function init() {
       }
       requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
   } catch (err) {
     console.error(err);
     showError(err.message || String(err));

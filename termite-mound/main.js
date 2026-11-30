@@ -1,4 +1,4 @@
-import { initShell } from '../shared/demo-shell.js';
+import { initShell, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -137,9 +137,11 @@ window.addEventListener('resize', resize);
 resize();
 
 let frame = 0;
-function loop() {
-  if (!shell.isPaused()) {
-    for (let s = 0; s < stepsPerFrame; s++) step();
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, stepsPerFrame);
+  if (!shell.isPaused() && steps > 0) {
+    for (let s = 0; s < steps; s++) step();
     if (++frame % 20 === 0) {
       shell.setMeta(`${termites.length} termites · ${ticks.toLocaleString()} steps`);
     }
@@ -147,4 +149,4 @@ function loop() {
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

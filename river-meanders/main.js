@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -623,15 +623,19 @@ const shell = initShell({ onReset: resetWorld, slug: 'river-meanders' });
 window.addEventListener('resize', handleResize);
 handleResize();
 
-function loop() {
-  if (!shell.isPaused()) {
-    evolveRiver(false);
-    updateParticles();
-    simStep++;
-    if (simStep % 8 === 0) stampMeanderScar();
-    if (simStep % 15 === 0) updateMeta();
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 1);
+  if (!shell.isPaused() && steps > 0) {
+    for (let s = 0; s < steps; s++) {
+      evolveRiver(false);
+      updateParticles();
+      simStep++;
+      if (simStep % 8 === 0) stampMeanderScar();
+      if (simStep % 15 === 0) updateMeta();
+    }
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

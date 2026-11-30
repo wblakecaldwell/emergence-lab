@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 import { NCAEngine } from '../shared/nca-engine.js';
 
 const canvas = document.getElementById('sim');
@@ -121,9 +121,11 @@ async function init() {
     }
 
     let frame = 0;
-    function loop() {
-      if (!shell.isPaused()) {
-        engine.step(stepsPerFrame);
+    const consumeSteps = createStepBudget();
+    function loop(now) {
+      const steps = consumeSteps(now, stepsPerFrame);
+      if (!shell.isPaused() && steps > 0) {
+        engine.step(steps);
       }
       engine.render();
       if (++frame % 12 === 0) {
@@ -131,7 +133,7 @@ async function init() {
       }
       requestAnimationFrame(loop);
     }
-    loop();
+    requestAnimationFrame(loop);
   } catch (err) {
     console.error(err);
     showError(err.message || String(err));

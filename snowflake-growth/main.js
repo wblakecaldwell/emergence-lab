@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget, createFrameClock } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -432,15 +432,18 @@ handleResize();
 resetWorld();
 
 let frame = 0;
-function loop() {
-  time += 0.016;
-  if (!shell.isPaused()) {
-    // 7 Reiter steps per frame -> full lush dendrite blooms in ~1.5-2 seconds
-    for (let k = 0; k < 7; k++) stepReiter();
+const consumeSteps = createStepBudget();
+const tickFrame = createFrameClock();
+function loop(now) {
+  time += 0.016 * tickFrame(now);
+  const steps = consumeSteps(now, 7);
+  if (!shell.isPaused() && steps > 0) {
+    // 7 Reiter steps @ 60Hz -> full lush dendrite blooms in ~1.5-2 seconds
+    for (let k = 0; k < steps; k++) stepReiter();
     frame++;
     if (frame % 10 === 0) updateMeta();
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

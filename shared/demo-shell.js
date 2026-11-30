@@ -187,3 +187,44 @@ export function fitCanvas(canvas, maxDpr = 2) {
   canvas.height = Math.floor(h * dpr);
   return { width: w, height: h, dpr };
 }
+
+/**
+ * Returns a tick(now) helper yielding a 60Hz-normalized dtScale (1.0 at 60Hz, 0.5 at 120Hz).
+ * Lets continuous simulations render at full native display refresh rate without speeding up.
+ */
+export function createFrameClock(maxDt = 0.05) {
+  let last = 0;
+  return function tick(now) {
+    if (!last) {
+      last = now;
+      return 1;
+    }
+    const dt = Math.min(maxDt, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    return dt * 60;
+  };
+}
+
+/**
+ * Fractional step-budget accumulator for discrete or multi-substep simulations.
+ * At 120Hz, a demo that runs 10 substeps@60Hz automatically runs 5 substeps@120Hz (full 120fps, 1x speed).
+ */
+export function createStepBudget(maxDt = 0.05) {
+  let last = 0;
+  let budget = 0;
+  return function consume(now, stepsPer60Hz = 1) {
+    if (!last) {
+      last = now;
+      return Math.max(1, Math.round(stepsPer60Hz));
+    }
+    const dt = Math.min(maxDt, Math.max(0, (now - last) / 1000));
+    last = now;
+    budget += dt * 60 * stepsPer60Hz;
+    // Cap accumulated budget to avoid spiral of death after background tab pause
+    const cap = Math.max(stepsPer60Hz * 2, 2);
+    if (budget > cap) budget = cap;
+    const count = Math.floor(budget);
+    budget -= count;
+    return count;
+  };
+}

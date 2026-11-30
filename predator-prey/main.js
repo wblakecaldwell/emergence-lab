@@ -1,4 +1,4 @@
-import { initShell } from '../shared/demo-shell.js';
+import { initShell, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -148,12 +148,16 @@ window.addEventListener('resize', resize);
 resize();
 
 let frame = 0;
-function loop() {
-  if (!shell.isPaused()) step();
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 1);
+  if (!shell.isPaused()) {
+    for (let s = 0; s < steps; s++) step();
+  }
   const stats = draw();
   if (++frame % 15 === 0) {
     shell.setMeta(`${stats.rabbits.toLocaleString()} rabbits · ${stats.foxes.toLocaleString()} foxes`);
   }
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

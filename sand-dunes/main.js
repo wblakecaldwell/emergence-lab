@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 
@@ -632,12 +632,16 @@ window.addEventListener('resize', handleResize);
 handleResize();
 resetWorld();
 
-function loop() {
-  if (!shell.isPaused()) {
-    stepDunes();
-    simTime += 0.016;
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 1);
+  if (!shell.isPaused() && steps > 0) {
+    for (let s = 0; s < steps; s++) {
+      stepDunes();
+      simTime += 0.016;
+    }
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createFrameClock } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -170,8 +170,8 @@ function rebuildGrid() {
   }
 }
 
-function stepSimulation(isWarmup = false) {
-  simTime += 0.016;
+function stepSimulation(isWarmup = false, dtScale = 1) {
+  simTime += 0.016 * dtScale;
   rebuildGrid();
 
   const sepDist = 17 * scale;
@@ -319,11 +319,11 @@ function stepSimulation(isWarmup = false) {
       }
     }
 
-    a.panic = Math.max(maxThreat, a.panic * 0.92);
+    a.panic = Math.max(maxThreat, a.panic * Math.pow(0.92, dtScale));
 
     // Apply acceleration and clamp velocity
-    a.vx += fx;
-    a.vy += fy;
+    a.vx += fx * dtScale;
+    a.vy += fy * dtScale;
 
     const maxSp = baseMaxSpeed * (1 + a.panic * 0.72);
     const sp = Math.hypot(a.vx, a.vy) || 0.001;
@@ -335,8 +335,8 @@ function stepSimulation(isWarmup = false) {
       a.vy = (a.vy / sp) * minSpeed;
     }
 
-    a.x += a.vx;
-    a.y += a.vy;
+    a.x += a.vx * dtScale;
+    a.y += a.vy * dtScale;
 
     // Soft viewport padding walls
     const pad = 16;
@@ -345,7 +345,7 @@ function stepSimulation(isWarmup = false) {
     if (a.y < pad) { a.y = pad; a.vy = Math.abs(a.vy) * 0.85; }
     else if (a.y > H - pad) { a.y = H - pad; a.vy = -Math.abs(a.vy) * 0.85; }
 
-    a.shimmer += 0.16 + a.panic * 0.35;
+    a.shimmer += (0.16 + a.panic * 0.35) * dtScale;
   }
 
   // Update predators: seek densest nearby fish cluster and lunge through it
@@ -413,31 +413,31 @@ function stepSimulation(isWarmup = false) {
 
     // Lunge boost when locked onto a dense cluster directly ahead
     if (closeFish >= 6) {
-      p.lunge = Math.min(1, p.lunge + 0.08);
+      p.lunge = Math.min(1, p.lunge + 0.08 * dtScale);
     } else {
-      p.lunge *= 0.94;
+      p.lunge *= Math.pow(0.94, dtScale);
     }
 
-    p.vx += steerX;
-    p.vy += steerY;
+    p.vx += steerX * dtScale;
+    p.vy += steerY * dtScale;
 
     const cruiseSpeed = (3.15 + p.lunge * 1.65) * scale;
     const sp = Math.hypot(p.vx, p.vy) || 1;
     p.vx = (p.vx / sp) * cruiseSpeed;
     p.vy = (p.vy / sp) * cruiseSpeed;
 
-    p.x += p.vx;
-    p.y += p.vy;
+    p.x += p.vx * dtScale;
+    p.y += p.vy * dtScale;
 
     // Gentle boundary banking
     const pad = 28;
-    if (p.x < pad) p.vx += 0.35 * scale;
-    else if (p.x > W - pad) p.vx -= 0.35 * scale;
-    if (p.y < pad) p.vy += 0.35 * scale;
-    else if (p.y > H - pad) p.vy -= 0.35 * scale;
+    if (p.x < pad) p.vx += 0.35 * scale * dtScale;
+    else if (p.x > W - pad) p.vx -= 0.35 * scale * dtScale;
+    if (p.y < pad) p.vy += 0.35 * scale * dtScale;
+    else if (p.y > H - pad) p.vy -= 0.35 * scale * dtScale;
 
     p.heading = Math.atan2(p.vy, p.vx);
-    p.tailPhase += 0.24 + p.lunge * 0.22;
+    p.tailPhase += (0.24 + p.lunge * 0.22) * dtScale;
 
     p.trailHead = (p.trailHead + 1) % PRED_TRAIL_LEN;
     p.trail[p.trailHead * 2] = p.x;
@@ -446,8 +446,8 @@ function stepSimulation(isWarmup = false) {
 
   // Update click pulses
   for (let i = pulses.length - 1; i >= 0; i--) {
-    pulses[i].r += 6.2 * scale;
-    pulses[i].alpha *= 0.93;
+    pulses[i].r += 6.2 * scale * dtScale;
+    pulses[i].alpha *= Math.pow(0.93, dtScale);
     if (pulses[i].alpha < 0.02) pulses.splice(i, 1);
   }
 
@@ -455,8 +455,8 @@ function stepSimulation(isWarmup = false) {
   if (!isWarmup) {
     for (let i = 0; i < motes.length; i++) {
       const m = motes[i];
-      m.x += m.vx;
-      m.y += m.vy;
+      m.x += m.vx * dtScale;
+      m.y += m.vy * dtScale;
       if (m.y < -10) { m.y = H + 10; m.x = Math.random() * W; }
       if (m.x < -10) m.x = W + 10;
       else if (m.x > W + 10) m.x = -10;
@@ -692,9 +692,11 @@ const shell = initShell({ onReset: resetWorld });
 window.addEventListener('resize', resize);
 resize();
 
-function loop() {
-  if (!shell.isPaused()) stepSimulation(false);
+const tickFrame = createFrameClock();
+function loop(now) {
+  const dtScale = tickFrame(now);
+  if (!shell.isPaused()) stepSimulation(false, dtScale);
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

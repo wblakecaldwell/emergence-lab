@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -285,15 +285,16 @@ window.addEventListener('resize', resize);
 resize();
 scatterGrains(true);
 
-function loop() {
-  frameCount++;
-  if (!shell.isPaused()) {
-    // 2 substeps per frame makes nodal crystallization snappy and responsive
-    step();
-    step();
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 2);
+  if (!shell.isPaused() && steps > 0) {
+    // 2 substeps @ 60Hz (1/frame @ 120Hz) for crisp nodal crystallization
+    for (let s = 0; s < steps; s++) step();
+    frameCount++;
     if (frameCount % 10 === 0) updateMeta();
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

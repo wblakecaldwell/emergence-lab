@@ -1,4 +1,4 @@
-import { initShell } from '../shared/demo-shell.js';
+import { initShell, createFrameClock } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -185,13 +185,16 @@ const shell = initShell({ onReset: resetParticles });
 window.addEventListener('resize', resize);
 resize();
 
-function loop() {
+const tickFrame = createFrameClock();
+function loop(now) {
+  const dtScale = tickFrame(now);
   if (!shell.isPaused()) {
-    const substeps = Math.max(1, Math.ceil(simSpeed));
-    const dt = simSpeed / substeps;
+    const effSpeed = simSpeed * dtScale;
+    const substeps = Math.max(1, Math.ceil(effSpeed));
+    const dt = effSpeed / substeps;
     for (let s = 0; s < substeps; s++) step(dt);
   }
   draw();
   requestAnimationFrame(loop);
 }
-loop();
+requestAnimationFrame(loop);

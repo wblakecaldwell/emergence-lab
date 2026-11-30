@@ -1,4 +1,4 @@
-import { initShell, fitCanvas } from '../shared/demo-shell.js';
+import { initShell, fitCanvas, createStepBudget } from '../shared/demo-shell.js';
 
 const canvas = document.getElementById('sim');
 const ctx = canvas.getContext('2d');
@@ -897,21 +897,25 @@ const shell = initShell({ onReset: resetWorld });
 window.addEventListener('resize', resize);
 resize();
 
-function loop() {
-  if (!shell.isPaused()) {
-    if (pointerDown && pointerY < groundScreenY - 6) {
-      if (dragDropCooldown <= 0) {
-        dropCluster(pointerX, pointerY, 3);
-        dragDropCooldown = 6;
-      } else {
-        dragDropCooldown -= 1;
+const consumeSteps = createStepBudget();
+function loop(now) {
+  const steps = consumeSteps(now, 1);
+  if (!shell.isPaused() && steps > 0) {
+    for (let s = 0; s < steps; s++) {
+      if (pointerDown && pointerY < groundScreenY - 6) {
+        if (dragDropCooldown <= 0) {
+          dropCluster(pointerX, pointerY, 3);
+          dragDropCooldown = 6;
+        } else {
+          dragDropCooldown -= 1;
+        }
       }
+      stepPhysics();
     }
-    stepPhysics();
     updateMeta(false);
   }
   draw();
   requestAnimationFrame(loop);
 }
 
-loop();
+requestAnimationFrame(loop);
