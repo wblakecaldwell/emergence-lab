@@ -605,6 +605,52 @@ canvas#sim {
   background: rgba(255, 255, 255, 0.05);
 }
 
+.demo-guide-wiki {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--hud-border);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--hud-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.demo-guide-wiki strong {
+  font-weight: 500;
+  color: var(--hud-text);
+}
+
+.demo-guide-wiki-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demo-guide-wiki-icon {
+  flex-shrink: 0;
+  opacity: 0.72;
+  transition: transform 150ms ease, opacity 150ms ease;
+}
+
+.demo-guide-wiki:hover {
+  background: var(--hud-active-bg);
+  border-color: var(--hud-active-border);
+  color: var(--hud-text);
+}
+
+.demo-guide-wiki:hover .demo-guide-wiki-icon {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}
+
 /* Hide HUD cleanly during preview capture */
 html.capture-mode .hud-top,
 html.capture-mode .panel,

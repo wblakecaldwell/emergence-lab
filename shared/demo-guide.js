@@ -65,6 +65,17 @@ export function initGuide(explicitSlug) {
           <span class="demo-guide-try-badge">Try</span>
           <span>${escapeHtml(data.tryIt)}</span>
         </div>
+        ${
+          data.wiki && data.wiki.url
+            ? `<a class="demo-guide-wiki" href="${escapeHtml(data.wiki.url)}" target="_blank" rel="noopener noreferrer">
+          <span class="demo-guide-wiki-text">Wikipedia: <strong>${escapeHtml(data.wiki.label || 'Learn more')}</strong></span>
+          <svg class="demo-guide-wiki-icon" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 3h7v7"></path>
+            <path d="M13 3L6 10"></path>
+          </svg>
+        </a>`
+            : ''
+        }
       </div>
     </div>
   `;
