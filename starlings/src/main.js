@@ -3,8 +3,13 @@ import { StarlingFlock } from './flock.js';
 import { MurmurationRenderer } from './renderer.js';
 import { MurmurationAudio } from './audio.js';
 import { initGuide } from '../../shared/demo-guide.js';
+import { markDemoVisited, mountTourNav } from '../../shared/demo-shell.js';
 
 initGuide('starlings');
+if (new URLSearchParams(window.location.search).get('capture') !== '1') {
+  markDemoVisited('starlings');
+  mountTourNav('starlings');
+}
 
 const canvas = document.getElementById('sky');
 const metaEl = document.getElementById('flock-meta');

@@ -136,10 +136,24 @@ canvas#sim {
   font-size: 0.76rem;
   font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
   transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.tour-btn.is-surprise {
+  padding: 0 10px;
+  border-color: rgba(243, 181, 98, 0.42);
+  background: rgba(243, 181, 98, 0.14);
+  color: #fde68a;
+  font-size: 0.86rem;
+}
+
+.tour-btn.is-surprise:hover {
+  background: rgba(243, 181, 98, 0.26);
+  border-color: rgba(243, 181, 98, 0.72);
 }
 
 .tour-btn:hover {

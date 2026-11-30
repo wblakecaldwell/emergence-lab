@@ -10,10 +10,39 @@ export { initGuide };
 
 const VISITED_KEY = 'emergence_visited_v1';
 
-function markDemoVisited(slug) {
+const WING_ORDER = [
+  'Swarms & Biology',
+  'Growth & Morphogenesis',
+  'Artificial Life',
+  'Crowds & Society',
+  'Physics & Criticality',
+];
+
+function getWingOrderedDemos() {
+  const ordered = [];
+  for (const wing of WING_ORDER) {
+    for (const d of DEMOS) {
+      if (d.category === wing) ordered.push(d);
+    }
+  }
+  for (const d of DEMOS) {
+    if (!ordered.includes(d)) ordered.push(d);
+  }
+  return ordered;
+}
+
+function getVisitedSet() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(VISITED_KEY) || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+
+export function markDemoVisited(slug) {
   if (!slug) return;
   try {
-    const visited = new Set(JSON.parse(localStorage.getItem(VISITED_KEY) || '[]'));
+    const visited = getVisitedSet();
     visited.add(slug);
     localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
   } catch {
@@ -21,23 +50,47 @@ function markDemoVisited(slug) {
   }
 }
 
-function mountTourNav(slug) {
+export function mountTourNav(slug) {
   if (!slug) return;
-  const idx = DEMOS.findIndex((d) => d.slug === slug);
+  const ordered = getWingOrderedDemos();
+  const idx = ordered.findIndex((d) => d.slug === slug);
   if (idx === -1) return;
 
   const actions = document.querySelector('.top-actions');
   if (!actions || actions.querySelector('.tour-nav')) return;
 
-  const prev = DEMOS[(idx - 1 + DEMOS.length) % DEMOS.length];
-  const next = DEMOS[(idx + 1) % DEMOS.length];
+  const cur = ordered[idx];
+  const prev = ordered[(idx - 1 + ordered.length) % ordered.length];
+  const next = ordered[(idx + 1) % ordered.length];
+
+  const sameNextWing = next.category === cur.category;
+  const nextTitle = sameNextWing
+    ? `Next in ${cur.category}: ${next.title}`
+    : `Next wing (${next.category}): ${next.title}`;
+  const prevTitle = prev.category === cur.category
+    ? `Previous in ${cur.category}: ${prev.title}`
+    : `Previous wing (${prev.category}): ${prev.title}`;
 
   const nav = document.createElement('div');
   nav.className = 'tour-nav';
   nav.innerHTML = `
-    <a class="tour-btn" href="../${prev.slug}/index.html" title="Previous: ${prev.title}" aria-label="Previous simulation: ${prev.title}">&larr;</a>
-    <a class="tour-btn" href="../${next.slug}/index.html" title="Next: ${next.title}" aria-label="Next simulation: ${next.title}">Next &rarr;</a>
+    <a class="tour-btn" href="../${prev.slug}/index.html" title="${prevTitle}" aria-label="${prevTitle}">&larr;</a>
+    <button class="tour-btn is-surprise" type="button" title="Surprise me — random unvisited simulation" aria-label="Surprise me with a random unvisited simulation">&#127922;</button>
+    <a class="tour-btn" href="../${next.slug}/index.html" title="${nextTitle}" aria-label="${nextTitle}">Next &rarr;</a>
   `;
+
+  nav.querySelector('.is-surprise').addEventListener('click', () => {
+    const visited = getVisitedSet();
+    visited.add(slug);
+    const unvisited = ordered.filter((d) => !visited.has(d.slug));
+    const pool = unvisited.length ? unvisited : ordered.filter((d) => d.slug !== slug);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      markDemoVisited(pick.slug);
+      window.location.href = `../${pick.slug}/index.html`;
+    }
+  });
+
   actions.prepend(nav);
 }
 
