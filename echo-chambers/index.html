@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Echo Chambers — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #c084fc; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Echo Chambers</h1>
+        <span class="subtitle" id="demo-meta">3 Clusters · Polarization 64% · Tolerance 0.22</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Each particle holds an opinion along a continuous color spectrum. Neighbors only listen to — and drift toward — others whose views fall within their open-mindedness tolerance, splintering a uniform crowd into glowing echo chambers.</p>
+
+    <div class="panel-row"><label for="sl-tol">Open-mindedness</label><span id="val-tol">0.22</span></div>
+    <input id="sl-tol" type="range" min="0.08" max="0.50" step="0.01" value="0.22" />
+
+    <div class="panel-row"><label for="sl-pull">Social pull</label><span id="val-pull">0.60</span></div>
+    <input id="sl-pull" type="range" min="0.10" max="1.00" step="0.05" value="0.60" />
+
+    <div class="panel-row"><label>Regime presets</label></div>
+    <div class="panel-chips" id="preset-chips">
+      <button class="chip active" type="button" data-preset="polarized">Polarized</button>
+      <button class="chip" type="button" data-preset="consensus">Consensus</button>
+      <button class="chip" type="button" data-preset="fragmented">Fragmented</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click or drag to inject a conversational bridge and stir neighboring clusters</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

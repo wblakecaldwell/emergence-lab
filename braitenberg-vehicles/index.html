@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Braitenberg Vehicles — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>
+    :root { --accent: #fb923c; }
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .emotion-legend {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: min(94vw, 860px);
+      pointer-events: none;
+    }
+    .capture-mode .emotion-legend {
+      display: none !important;
+    }
+    .legend-card {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(12, 15, 24, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f3f5fa;
+      text-align: left;
+      cursor: pointer;
+      min-width: 152px;
+      max-width: 205px;
+      transition: border-color 150ms ease, background 150ms ease, transform 150ms ease, opacity 150ms ease;
+    }
+    .legend-card:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      background: rgba(20, 25, 40, 0.9);
+      transform: translateY(-1px);
+    }
+    .legend-card.is-active {
+      border-color: var(--item-color);
+      background: rgba(24, 30, 48, 0.92);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--item-color) 40%, transparent);
+    }
+    .legend-card.is-dim {
+      opacity: 0.48;
+    }
+    .legend-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+    .legend-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-wire {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.67rem;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(235, 240, 255, 0.85);
+    }
+    .legend-desc {
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: rgba(214, 222, 240, 0.74);
+    }
+    .wiring-guide {
+      margin: 8px 0 4px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: rgba(226, 232, 246, 0.86);
+    }
+    .wiring-guide strong {
+      color: #fff;
+    }
+    .gesture-hint {
+      bottom: 84px;
+    }
+    @media (max-width: 720px) {
+      .emotion-legend {
+        bottom: 10px;
+        gap: 6px;
+      }
+      .legend-card {
+        min-width: 130px;
+        padding: 6px 8px;
+      }
+      .gesture-hint {
+        bottom: 132px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Braitenberg Vehicles</h1>
+        <span class="subtitle" id="demo-meta">20 buggies · mixed personalities</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">No brain, no goals — just two front light sensors wired directly to two wheels. Crossing or inverting those two wires turns identical buggies into cowards, chargers, lovers, and explorers.</p>
+
+    <div class="panel-row"><label>Personality wiring</label><span id="val-mode">Mixed</span></div>
+    <div class="panel-chips" id="mode-chips">
+      <button class="chip active" type="button" data-mode="mixed">Mixed</button>
+      <button class="chip" type="button" data-mode="fear"><span class="chip-dot" style="background:#a3e635"></span>Fear</button>
+      <button class="chip" type="button" data-mode="aggression"><span class="chip-dot" style="background:#fb923c"></span>Aggression</button>
+      <button class="chip" type="button" data-mode="love"><span class="chip-dot" style="background:#f472b6"></span>Love</button>
+      <button class="chip" type="button" data-mode="explorer"><span class="chip-dot" style="background:#38bdf8"></span>Explorer</button>
+    </div>
+
+    <div id="wiring-guide" class="wiring-guide"></div>
+
+    <div class="panel-row" style="margin-top:6px;"><label for="sl-speed">Vehicle speed</label><span id="val-speed">1.0&times;</span></div>
+    <input id="sl-speed" type="range" min="0.4" max="2.0" step="0.1" value="1.0" />
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Drag any light bulb to herd the vehicles · click a personality below to isolate it</div>
+
+  <div class="emotion-legend" id="emotion-legend" aria-label="Vehicle personality legend">
+    <button class="legend-card" type="button" data-mode="fear" style="--item-color:#a3e635">
+      <span class="legend-top">
+        <span class="legend-name"><span class="chip-dot" style="background:#a3e635"></span>Fear</span>
+        <span class="legend-wire" title="Uncrossed excitatory">|| +</span>
+      </span>
+      <span class="legend-desc">Closer wheel speeds up &rarr; swerves away &amp; flees light.</span>
+    </button>
+    <button class="legend-card" type="button" data-mode="aggression" style="--item-color:#fb923c">
+      <span class="legend-top">
+        <span class="legend-name"><span class="chip-dot" style="background:#fb923c"></span>Aggression</span>
+        <span class="legend-wire" title="Crossed excitatory">&times; +</span>
+      </span>
+      <span class="legend-desc">Farther wheel speeds up &rarr; steers straight into &amp; rams light.</span>
+    </button>
+    <button class="legend-card" type="button" data-mode="love" style="--item-color:#f472b6">
+      <span class="legend-top">
+        <span class="legend-name"><span class="chip-dot" style="background:#f472b6"></span>Love</span>
+        <span class="legend-wire" title="Uncrossed inhibitory">|| &minus;</span>
+      </span>
+      <span class="legend-desc">Closer wheel slows down &rarr; turns in &amp; nestles beside light.</span>
+    </button>
+    <button class="legend-card" type="button" data-mode="explorer" style="--item-color:#38bdf8">
+      <span class="legend-top">
+        <span class="legend-name"><span class="chip-dot" style="background:#38bdf8"></span>Explorer</span>
+        <span class="legend-wire" title="Crossed inhibitory">&times; &minus;</span>
+      </span>
+      <span class="legend-desc">Farther wheel slows down &rarr; arcs away &amp; orbits between lights.</span>
+    </button>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

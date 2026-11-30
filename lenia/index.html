@@ -32,11 +32,11 @@
   <aside id="control-panel" class="panel" hidden>
     <p class="panel-note">A smooth, continuous cousin of Game of Life. Each cell integrates a ring-shaped local neighborhood and grows or shrinks smoothly — giving rise to pulsing, swimming, amoeba-like digital lifeforms.</p>
 
-    <div class="panel-row"><label for="sl-mu">Growth center (μ)</label><span id="val-mu">0.26</span></div>
-    <input id="sl-mu" type="range" min="0.16" max="0.38" step="0.005" value="0.26" />
+    <div class="panel-row"><label for="sl-mu">Growth center (μ)</label><span id="val-mu">0.150</span></div>
+    <input id="sl-mu" type="range" min="0.11" max="0.22" step="0.002" value="0.15" />
 
-    <div class="panel-row"><label for="sl-sigma">Growth width (σ)</label><span id="val-sigma">0.062</span></div>
-    <input id="sl-sigma" type="range" min="0.025" max="0.100" step="0.002" value="0.062" />
+    <div class="panel-row"><label for="sl-sigma">Growth width (σ)</label><span id="val-sigma">0.015</span></div>
+    <input id="sl-sigma" type="range" min="0.010" max="0.032" step="0.001" value="0.015" />
 
     <div class="panel-footer">
       <button id="btn-reset" class="pill-action" type="button">Reseed</button>
@@ -44,8 +44,8 @@
     </div>
   </aside>
 
-  <div id="gesture-hint" class="gesture-hint">Click anywhere to spawn a new Lenia microbe in the petri dish</div>
+  <div id="gesture-hint" class="gesture-hint">Click anywhere to spawn a new gliding Orbium microbe</div>
 
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=4"></script>
 </body>
 </html>

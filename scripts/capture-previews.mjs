@@ -44,6 +44,20 @@ const WARMUP_MS = {
   'predator-prey': 2000,
   'ising-magnet': 1800,
   'arrows': 4200,
+  'differential-growth': 2200,
+  'river-meanders': 2200,
+  'snowflake-growth': 2200,
+  'sand-dunes': 2200,
+  'schelling-segregation': 1800,
+  'forest-fire': 1800,
+  'echo-chambers': 2200,
+  'chladni-patterns': 2000,
+  'penguin-huddle': 2000,
+  'chemotaxis': 2000,
+  'bait-ball': 2000,
+  'rolling-swarm': 1800,
+  'braitenberg-vehicles': 1800,
+  'elementary-ca': 1600,
 };
 
 const MIME = {

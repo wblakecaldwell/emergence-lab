@@ -1,5 +1,5 @@
 /**
- * Curated field-note explanations for all 22 Emergence simulations.
+ * Curated field-note explanations for all 36 Emergence simulations.
  * Each entry explains what is happening, the local rule, the emergent result, and how to experiment.
  */
 
@@ -113,7 +113,7 @@ export const EXPLANATIONS = {
     tryIt: 'Click anywhere to drop additional ants and watch their trails collide and tangle.',
   },
   'traffic-waves': {
-    category: 'Social & Physics',
+    category: 'Crowds & Society',
     headline: 'Traffic jams caused by nothing at all',
     summary:
       'Even on a perfectly circular highway with no red lights, merges, or accidents, dense traffic is inherently unstable. A single driver tapping the brakes for a fraction of a second triggers a chain reaction that grows into a red stop-and-go jam.',
@@ -122,7 +122,7 @@ export const EXPLANATIONS = {
     tryIt: 'Click on the ring to make a car tap its brakes, or enable Autonomous Smoother in controls.',
   },
   sandpile: {
-    category: 'Social & Physics',
+    category: 'Physics & Criticality',
     headline: 'Self-organized criticality in sand',
     summary:
       'Drop grains onto a grid and enforce one dead-simple avalanche rule: any cell holding 4 or more grains spills one to each of its four neighbors. That cascade alone unfolds into intricate, symmetrical fractal mandalas and power-law avalanches.',
@@ -167,7 +167,7 @@ export const EXPLANATIONS = {
     tryIt: 'Click anywhere to spawn a new Lenia microbe in the petri dish and watch them interact.',
   },
   'crowd-lanes': {
-    category: 'Social & Physics',
+    category: 'Crowds & Society',
     headline: 'Why opposing crowds form neat lanes',
     summary:
       'Watch a busy crosswalk or subway corridor and you’ll see people spontaneously sort into alternating streams. Nobody is assigned a lane—each walker simply heads toward their goal and sidesteps slightly whenever an oncoming pedestrian blocks their path.',
@@ -194,12 +194,138 @@ export const EXPLANATIONS = {
     tryIt: 'Drag anywhere to drop foxes, rabbits, or grass (switch brush in controls) and watch ripples spread.',
   },
   'ising-magnet': {
-    category: 'Social & Physics',
+    category: 'Physics & Criticality',
     headline: 'Boiling fractals at the critical point',
     summary:
       'A classic model of magnetism: each tiny atomic spin prefers to align with its 4 neighbors, while thermal agitation tries to flip it randomly. At low temperature spins freeze into solid domains; at high temperature they melt into noise; right at T = 2.27, fractal islands boil at every scale.',
     rule: 'Flip a spin if it lowers local neighbor energy, or probabilistically according to temperature T.',
     emergence: 'A sharp phase transition where scale-free, self-similar magnetic domains appear at criticality.',
     tryIt: 'Drag to flip magnetic regions, and slide Temperature across 2.27 in controls to cross the transition.',
+  },
+  'differential-growth': {
+    category: 'Growth & Morphogenesis',
+    headline: 'How soft biological tissue folds itself',
+    summary:
+      'Ruffled kale leaves, creeping lichen, kelp blades, and the folding cerebral cortex all grow faster along their elastic outer margin than the space around them can comfortably hold. By simply splitting stretched edges while keeping non-adjacent nodes from colliding, a plain circle spontaneously buckles into intricate organic folds.',
+    rule: 'Pull toward immediate loop neighbors, repel nearby non-neighbors, and insert a new node whenever an edge stretches.',
+    emergence: 'Self-avoiding labyrinthine folds resembling ruffled leaves, lichen thalli, and brain-cortex gyrification.',
+    tryIt: 'Click empty space to plant a new growing loop, or drag across folds to gently push the membrane.',
+  },
+  'river-meanders': {
+    category: 'Growth & Morphogenesis',
+    headline: 'Why rivers never stay straight',
+    summary:
+      'Even a nearly straight river amplifies tiny disturbances: water moves faster along the outside of a slight bend—eroding the outer bank—and slower along the inside, depositing silt. Over time loops swing wider until they pinch off completely, leaving behind crescent oxbow lakes.',
+    rule: 'Shift each bend outward proportionally to local and slightly upstream curvature; pinch off loops that touch.',
+    emergence: 'Sweeping, self-similar S-curve meanders, scroll-bar floodplain scars, and isolated oxbow lakes.',
+    tryIt: 'Click to drop a hard bedrock boulder in the river’s path, or drag the channel to bend it.',
+  },
+  'snowflake-growth': {
+    category: 'Growth & Morphogenesis',
+    headline: 'Six-fold symmetry from local vapor diffusion',
+    summary:
+      'Snowflakes look hand-carved, yet every arm grows independently from the exact same hexagonal crystal lattice. Water vapor diffuses through the air and freezes onto ice tips, which deplete local vapor and shield neighboring valleys—creating branching dendrites tuned by humidity and cold.',
+    rule: 'Diffuse mobile water vapor across 6 hex neighbors; freeze receptive border cells as vapor accumulates.',
+    emergence: 'Crisp six-fold stellar dendrites, faceted plates, and fernlike crystals sculpted purely by local diffusion.',
+    tryIt: 'Switch presets in controls to cross between plates and dendrites, or click to plant a second crystal.',
+  },
+  'sand-dunes': {
+    category: 'Growth & Morphogenesis',
+    headline: 'Sculpting deserts from hopping grains',
+    summary:
+      'Desert ripples and crescent barchan dunes form without any blueprint. Wind lifts sand grains and hops them downwind; tiny bumps cast sheltered wind shadows where grains settle, while overly steep faces avalanche down to the angle of repose.',
+    rule: 'Lift sand grains downwind by saltation length, trap them in wind shadows, and avalanche steep slopes.',
+    emergence: 'Self-organizing transverse ripples and migrating crescent dunes that merge and travel across the desert.',
+    tryIt: 'Drag to pile up fresh sand mounds (hold Shift to carve troughs) and watch the wind reshape them.',
+  },
+  'schelling-segregation': {
+    category: 'Crowds & Society',
+    headline: 'Extreme segregation from mild preferences',
+    summary:
+      'Economist Thomas Schelling proved in 1971 that stark residential segregation does not require extreme intolerance. Even when every resident is perfectly happy living in a diverse neighborhood—asking only that at least ~35% of neighbors share their group—individual relocations cascade into sharp divides.',
+    rule: 'Check your 8 immediate neighbors; if fewer than your tolerance match your group, move to a random empty home.',
+    emergence: 'A sudden macro-scale phase transition from mixed neighborhoods into sharply segregated enclaves.',
+    tryIt: 'Drag to scramble a neighborhood, or slide Tolerance in controls to see how low the tipping point really is.',
+  },
+  'forest-fire': {
+    category: 'Physics & Criticality',
+    headline: 'Wildfires at the edge of criticality',
+    summary:
+      'In the Drossel-Schwabl forest fire model, trees sprout slowly across empty soil while rare lightning strikes ignite whatever connected stand they hit. Without any central tuning, the landscape self-organizes into a critical patchwork of small clearings and occasional sweeping megafires.',
+    rule: 'Empty soil sprouts trees at a slow rate; rare lightning ignites a tree and spreads through adjacent canopy.',
+    emergence: 'Self-organized criticality—shifting forest age domains and crackling wildfire fronts across every scale.',
+    tryIt: 'Click or drag to strike lightning, or switch brushes in controls to plant groves or draw rocky firebreaks.',
+  },
+  'echo-chambers': {
+    category: 'Crowds & Society',
+    headline: 'How open-mindedness sets the tipping point',
+    summary:
+      'In bounded-confidence opinion dynamics, people only listen to neighbors whose views are already within a personal tolerance window. Above a critical open-mindedness threshold, the crowd converges on consensus; slightly below it, a smooth spectrum shatters into isolated, polarized echo chambers.',
+    rule: 'When two neighbors are within opinion tolerance, nudge their views—and positions—slightly closer together.',
+    emergence: 'Spontaneous polarization into tightly knit, color-coded echo chambers separated by silent gaps.',
+    tryIt: 'Slide Open-mindedness in controls across the tipping point, or drag to stir clusters together.',
+  },
+  'chladni-patterns': {
+    category: 'Physics & Criticality',
+    headline: 'Making invisible sound waves visible',
+    summary:
+      'Sprinkle fine sand on a vibrating metal plate and it seems to arrange itself into sacred geometry. No grain knows the whole shape—each grain simply bounces randomly wherever the plate is moving and comes to rest wherever standing waves cancel out to zero.',
+    rule: 'Jitter each sand grain randomly in proportion to local standing-wave amplitude; stay still on nodal lines.',
+    emergence: 'Chaotic dust snaps into crisp, symmetrical geometric mandalas defined purely by acoustic resonances.',
+    tryIt: 'Switch resonance presets in controls to shake the sand into a new symmetry, or drag to scatter grains.',
+  },
+  'penguin-huddle': {
+    category: 'Swarms & Biology',
+    headline: 'A solid huddle that flows like a fluid',
+    summary:
+      'In -40°C Antarctic blizzards, emperor penguins pack tightly to conserve heat—yet no penguin is stuck on the freezing windward edge forever. Chilled outer penguins slowly shuffle around the perimeter to tuck into the sheltered leeward side, turning the entire colony into a warm conveyor belt.',
+    rule: 'Feel heat loss when exposed upwind; the coldest boundary penguins peel off and shuffle to the sheltered rear.',
+    emergence: 'A tight, protective huddle that steadily flows downwind so every penguin shares time in the warm core.',
+    tryIt: 'Drag anywhere across the sky to rotate the blizzard wind and watch the huddle reorient its tail.',
+  },
+  chemotaxis: {
+    category: 'Swarms & Biology',
+    headline: 'Finding food without being able to steer',
+    summary:
+      'E. coli bacteria are too tiny to sense a chemical gradient from head to tail, so they cannot aim toward food. Instead, they execute a biased random walk: swim straight, and tumble randomly far less often whenever sugar concentration is higher than it was a moment ago.',
+    rule: 'Compare current nutrient level with the last instant: if rising, keep swimming straight; if falling, tumble randomly.',
+    emergence: 'Blind random walkers reliably swarm onto invisible nutrient peaks and flee toxic repellents.',
+    tryIt: 'Click or drag to drop fresh sugar peaks—or switch to Repellent in controls to scatter the colony.',
+  },
+  'bait-ball': {
+    category: 'Swarms & Biology',
+    headline: 'Living whirlpools under predator attack',
+    summary:
+      'When oceanic predators ambush a school of sardines, the fish don’t scatter randomly—they tighten into a dazzling, swirling bait ball. Each fish aligns with immediate neighbors while executing a sharp flash-expansion away from any predator in view, splitting the school into twin fountains that re-fuse behind it.',
+    rule: 'Align and cohere with nearby sardines, and burst laterally away from any predator entering your vision cone.',
+    emergence: 'Shimmering toroidal bait balls, flash-expansion shockwaves, and coordinated fountain evasion maneuvers.',
+    tryIt: 'Move or drag your pointer through the school to hunt like a predator, or click to trigger a flash-burst.',
+  },
+  'rolling-swarm': {
+    category: 'Swarms & Biology',
+    headline: 'Outrunning your own top speed',
+    summary:
+      'Fungus gnat larvae migrate in dense, writhing piles that roll across the forest floor at nearly twice the top speed of a single larva. Each individual only crawls at its normal pace—but larvae on top walk across the moving backs below them like passengers on an airport moving walkway.',
+    rule: 'Crawl forward at one fixed speed relative to whatever is beneath you; drop at the front and climb back on at the rear.',
+    emergence: 'Velocity stacking turns a pile of slow crawlers into a living tank tread that laps a solo racer.',
+    tryIt: 'Click or drag above the swarm to drop extra larvae onto the stack and watch the speed multiplier climb.',
+  },
+  'braitenberg-vehicles': {
+    category: 'Artificial Life',
+    headline: 'Personality with zero brainpower',
+    summary:
+      'Neuroscientist Valentino Braitenberg showed that wiring two light sensors directly to two wheels—with no processor, memory, or goals—produces uncanny psychological illusions. Lime (Fear) flees light; Orange (Aggression) charges head-on; Pink (Love) slows to nestle beside a bulb; Cyan (Explorer) orbits curiously from light to light.',
+    rule: 'Drive each wheel’s speed directly from either the same-side or opposite-side light sensor (+ speeds up, − slows down).',
+    emergence: 'Simple two-wheeled buggies appear to flee, attack, nestle affectionately, or orbit light bulbs.',
+    tryIt: 'Click any personality card at the bottom to isolate it, or drag the glowing light bulbs to herd them.',
+  },
+  'elementary-ca': {
+    category: 'Artificial Life',
+    headline: '256 universes hidden in 8 bits',
+    summary:
+      'In a 1D Elementary Cellular Automaton, each pixel in the next row depends only on the 3 pixels directly above it—leaving just 8 possible local patterns and 256 total rules. Yet inside that tiny space live Sierpinski fractals (Rule 90), cryptographic randomness (Rule 30), and universal computation (Rule 110).',
+    rule: 'Read the 3 pixels directly above each cell and look up its next 0/1 state in an 8-bit rule table.',
+    emergence: 'Infinite fractals, unpredictable chaos, traffic jams, and interacting gliders capable of Turing-complete logic.',
+    tryIt: 'Click or drag to inject seeds along the live row, or flip individual bits of the 8-bit rule in controls.',
   },
 };

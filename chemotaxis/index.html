@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bacterial Chemotaxis — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #34d399; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Bacterial Chemotaxis</h1>
+        <span class="subtitle" id="demo-meta">280 bacteria · blind run-and-tumble navigation</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Each bacterium is too tiny to sense which way sugar lies and cannot steer. It only remembers whether concentration rose or fell since its last step: keep swimming straight when life gets sweeter, or tumble to a random heading when it gets worse.</p>
+
+    <div class="panel-row"><label for="sl-sens">Sensitivity</label><span id="val-sens">1.2×</span></div>
+    <input id="sl-sens" type="range" min="0.2" max="2.5" step="0.1" value="1.2" />
+
+    <div class="panel-row"><label for="sl-tumble">Base tumble rate</label><span id="val-tumble">0.06</span></div>
+    <input id="sl-tumble" type="range" min="0.02" max="0.16" step="0.01" value="0.06" />
+
+    <div class="panel-row"><label>Brush mode</label></div>
+    <div class="panel-chips" role="group" aria-label="Brush mode">
+      <button id="chip-sugar" class="chip active" type="button">Drop Sugar</button>
+      <button id="chip-repel" class="chip" type="button">Drop Repellent</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click or drag to drop new sugar peaks and watch blind bacteria migrate</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

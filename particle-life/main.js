@@ -15,33 +15,36 @@ const vy = new Float32Array(N);
 const pt = new Uint8Array(N);
 
 let rMax = 85;
+let simSpeed = 1.0;
 let matrix = [];
+let activePreset = 'snakes';
 
 const PRESETS = {
   snakes: [
-    [ 0.6,  0.45, -0.3, -0.2,  0.1],
-    [-0.35, 0.55,  0.5, -0.2, -0.1],
-    [-0.1, -0.35,  0.6,  0.5, -0.2],
-    [-0.2, -0.1, -0.35,  0.55, 0.5],
-    [ 0.5, -0.2,  -0.1, -0.35, 0.6],
+    [ 0.42,  0.26, -0.18, -0.10,  0.06],
+    [-0.18,  0.40,  0.28, -0.12, -0.06],
+    [-0.06, -0.18,  0.42,  0.28, -0.12],
+    [-0.12, -0.06, -0.18,  0.40,  0.28],
+    [ 0.28, -0.12, -0.06, -0.18,  0.42],
   ],
   cells: [
-    [ 0.8,  0.35, -0.6, -0.2,  0.2],
-    [ 0.35, 0.4,  -0.4,  0.5, -0.3],
-    [-0.4, -0.3,   0.7,  0.3, -0.5],
-    [-0.2,  0.4,   0.3,  0.6,  0.35],
-    [ 0.2, -0.4,  -0.4,  0.35, 0.75],
+    [ 0.48,  0.22, -0.36, -0.12,  0.12],
+    [ 0.22,  0.26, -0.24,  0.30, -0.18],
+    [-0.24, -0.18,  0.42,  0.18, -0.30],
+    [-0.12,  0.24,  0.18,  0.38,  0.22],
+    [ 0.12, -0.24, -0.24,  0.22,  0.46],
   ],
   orbits: [
-    [ 0.2,  0.75, -0.5,  0.1, -0.3],
-    [-0.75, 0.2,   0.75,-0.5,  0.1],
-    [ 0.5, -0.75,  0.2,  0.75,-0.5],
-    [-0.1,  0.5,  -0.75, 0.2,  0.75],
-    [ 0.3, -0.1,   0.5, -0.75, 0.2],
+    [ 0.16,  0.42, -0.28,  0.08, -0.16],
+    [-0.42,  0.16,  0.42, -0.28,  0.08],
+    [ 0.28, -0.42,  0.16,  0.42, -0.28],
+    [-0.08,  0.28, -0.42,  0.16,  0.42],
+    [ 0.16, -0.08,  0.28, -0.42,  0.16],
   ],
 };
 
 function setPreset(name) {
+  activePreset = name;
   if (name === 'random') {
     matrix = Array.from({ length: TYPES }, () =>
       Array.from({ length: TYPES }, () => +(Math.random() * 2 - 1).toFixed(2))
@@ -72,10 +75,12 @@ function resetParticles() {
   }
 }
 
-function step() {
+function step(dt = 1.0) {
   const beta = 0.3;
-  const friction = 0.82;
-  const forceScale = 0.55;
+  const friction = Math.pow(0.72, dt);
+  const forceScale = 0.28 * dt;
+  const maxSpeed = 2.8;
+  const maxSpeed2 = maxSpeed * maxSpeed;
   const rMax2 = rMax * rMax;
   const halfW = W * 0.5;
   const halfH = H * 0.5;
@@ -108,13 +113,21 @@ function step() {
       }
     }
 
-    vx[i] = (vx[i] + fx * forceScale) * friction;
-    vy[i] = (vy[i] + fy * forceScale) * friction;
+    let nvx = (vx[i] + fx * forceScale) * friction;
+    let nvy = (vy[i] + fy * forceScale) * friction;
+    const sp2 = nvx * nvx + nvy * nvy;
+    if (sp2 > maxSpeed2) {
+      const s = maxSpeed / Math.sqrt(sp2);
+      nvx *= s;
+      nvy *= s;
+    }
+    vx[i] = nvx;
+    vy[i] = nvy;
   }
 
   for (let i = 0; i < N; i++) {
-    px[i] = (px[i] + vx[i] + W) % W;
-    py[i] = (py[i] + vy[i] + H) % H;
+    px[i] = (px[i] + vx[i] * dt + W) % W;
+    py[i] = (py[i] + vy[i] * dt + H) % H;
   }
 }
 
@@ -163,12 +176,21 @@ document.getElementById('sl-radius').addEventListener('input', (e) => {
   document.getElementById('val-radius').textContent = `${rMax} px`;
 });
 
+document.getElementById('sl-speed').addEventListener('input', (e) => {
+  simSpeed = Number(e.target.value);
+  document.getElementById('val-speed').textContent = `${simSpeed.toFixed(2).replace(/0$/, '')}×`;
+});
+
 const shell = initShell({ onReset: resetParticles });
 window.addEventListener('resize', resize);
 resize();
 
 function loop() {
-  if (!shell.isPaused()) step();
+  if (!shell.isPaused()) {
+    const substeps = Math.max(1, Math.ceil(simSpeed));
+    const dt = simSpeed / substeps;
+    for (let s = 0; s < substeps; s++) step(dt);
+  }
   draw();
   requestAnimationFrame(loop);
 }

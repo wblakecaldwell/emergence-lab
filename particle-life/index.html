@@ -43,6 +43,9 @@
     <div class="panel-row"><label for="sl-radius">Interaction range</label><span id="val-radius">85 px</span></div>
     <input id="sl-radius" type="range" min="45" max="150" step="5" value="85" />
 
+    <div class="panel-row"><label for="sl-speed">Simulation speed</label><span id="val-speed">1.0&times;</span></div>
+    <input id="sl-speed" type="range" min="0.25" max="2.5" step="0.05" value="1.0" />
+
     <div class="panel-footer">
       <button id="btn-reset" class="pill-action" type="button">Respawn</button>
       <button id="btn-pause" class="pill-action" type="button">Pause</button>
@@ -51,6 +54,6 @@
 
   <div id="gesture-hint" class="gesture-hint">Drag through the soup to stir particles · Try Randomize in controls for new lifeforms</div>
 
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="./main.js?v=5"></script>
 </body>
 </html>

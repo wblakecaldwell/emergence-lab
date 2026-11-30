@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Forest Fire (SOC) — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #4ade80; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Forest Fire (SOC)</h1>
+        <span class="subtitle" id="demo-meta">Canopy 55% · Active flames 120 · Critical state</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">In the Drossel-Schwabl forest fire model, trees sprout slowly while rare lightning strikes ignite contiguous clusters. Without any tuning, the forest self-organizes to a critical density where fires follow a scale-free power law.</p>
+
+    <div class="panel-row"><label for="sl-growth">Tree growth rate (p)</label><span id="val-growth">1.2%</span></div>
+    <input id="sl-growth" type="range" min="0.2" max="3.2" step="0.1" value="1.2" />
+
+    <div class="panel-row"><label for="sl-lightning">Lightning rate (f)</label><span id="val-lightning">1.8×10⁻⁴</span></div>
+    <input id="sl-lightning" type="range" min="0.2" max="8.0" step="0.2" value="1.8" />
+
+    <div class="panel-row"><label>Brush mode</label></div>
+    <div class="panel-chips" id="brush-chips">
+      <button class="chip active" type="button" data-mode="fire">Ignite Fire</button>
+      <button class="chip" type="button" data-mode="tree">Plant Trees</button>
+      <button class="chip" type="button" data-mode="rock">Firebreak Rock</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click or drag to strike lightning, plant groves, or carve rocky firebreaks</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

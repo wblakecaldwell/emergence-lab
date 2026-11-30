@@ -3,9 +3,43 @@
  * Handles capture mode (?capture=1), control panel toggle, pause/reset, collapsible guide, and canvas sizing.
  */
 
-import { initGuide } from './demo-guide.js';
+import { initGuide, detectDemoSlug } from './demo-guide.js';
+import { DEMOS } from './catalog.js';
 
 export { initGuide };
+
+const VISITED_KEY = 'emergence_visited_v1';
+
+function markDemoVisited(slug) {
+  if (!slug) return;
+  try {
+    const visited = new Set(JSON.parse(localStorage.getItem(VISITED_KEY) || '[]'));
+    visited.add(slug);
+    localStorage.setItem(VISITED_KEY, JSON.stringify([...visited]));
+  } catch {
+    // Ignore storage errors in private/restricted contexts
+  }
+}
+
+function mountTourNav(slug) {
+  if (!slug) return;
+  const idx = DEMOS.findIndex((d) => d.slug === slug);
+  if (idx === -1) return;
+
+  const actions = document.querySelector('.top-actions');
+  if (!actions || actions.querySelector('.tour-nav')) return;
+
+  const prev = DEMOS[(idx - 1 + DEMOS.length) % DEMOS.length];
+  const next = DEMOS[(idx + 1) % DEMOS.length];
+
+  const nav = document.createElement('div');
+  nav.className = 'tour-nav';
+  nav.innerHTML = `
+    <a class="tour-btn" href="../${prev.slug}/index.html" title="Previous: ${prev.title}" aria-label="Previous simulation: ${prev.title}">&larr;</a>
+    <a class="tour-btn" href="../${next.slug}/index.html" title="Next: ${next.title}" aria-label="Next simulation: ${next.title}">Next &rarr;</a>
+  `;
+  actions.prepend(nav);
+}
 
 export function initCaptureMode() {
   const params = new URLSearchParams(window.location.search);
@@ -23,7 +57,12 @@ export function initShell({
   slug,
 } = {}) {
   const isCapture = initCaptureMode();
-  const guide = isCapture ? null : initGuide(slug);
+  const resolvedSlug = slug || detectDemoSlug();
+  const guide = isCapture ? null : initGuide(resolvedSlug);
+  if (!isCapture && resolvedSlug) {
+    markDemoVisited(resolvedSlug);
+    mountTourNav(resolvedSlug);
+  }
 
   const btnPanel = document.getElementById('btn-panel');
   const panel = document.getElementById('control-panel');

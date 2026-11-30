@@ -112,8 +112,47 @@ canvas#sim {
 
 .top-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   pointer-events: auto;
+}
+
+.tour-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tour-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hud-border);
+  background: var(--hud-bg);
+  color: var(--hud-text);
+  font-size: 0.76rem;
+  font-weight: 500;
+  text-decoration: none;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+  transition: background 160ms ease, border-color 160ms ease, transform 140ms ease;
+}
+
+.tour-btn:hover {
+  background: var(--hud-active-bg);
+  border-color: var(--hud-active-border);
+}
+
+.tour-btn:active {
+  transform: scale(0.96);
+}
+
+.capture-mode .tour-nav {
+  display: none !important;
 }
 
 .icon-btn {

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Elementary Automata — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>
+    :root { --accent: #a78bfa; }
+
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .rule-bit {
+      appearance: none;
+      -webkit-appearance: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 4px 5px;
+      border-radius: 10px;
+      border: 1px solid var(--hud-border);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--hud-muted);
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease;
+    }
+
+    .rule-bit:hover {
+      border-color: var(--hud-active-border);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .rule-bit:active {
+      transform: scale(0.95);
+    }
+
+    .rule-bit.is-on {
+      border-color: rgba(167, 139, 250, 0.65);
+      background: rgba(167, 139, 250, 0.16);
+      color: var(--hud-text);
+    }
+
+    .rule-top {
+      display: flex;
+      gap: 2px;
+    }
+
+    .rule-cell {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(10, 11, 22, 0.7);
+    }
+
+    .rule-cell.on {
+      background: rgba(226, 232, 240, 0.9);
+      border-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .rule-out {
+      width: 11px;
+      height: 11px;
+      border-radius: 2.5px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      background: rgba(10, 11, 22, 0.8);
+      transition: background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .rule-bit.is-on .rule-out {
+      background: #a78bfa;
+      border-color: #ddd6fe;
+      box-shadow: 0 0 8px rgba(167, 139, 250, 0.75);
+    }
+
+    .rule-code {
+      font-size: 0.62rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      opacity: 0.75;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Elementary Automata</h1>
+        <span class="subtitle" id="demo-meta">Rule 110 · Turing Complete · 01101110</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Each cell in the next row looks only at the three cells directly above it. Just 8 bits of local lookup logic can weave fractals, traffic jams, chaos, or a universal computer.</p>
+
+    <div class="panel-row"><label>Classic rules</label><span id="val-preset">Rule 110</span></div>
+    <div class="panel-chips" id="preset-chips">
+      <button class="chip active" type="button" data-rule="110">110 · Turing</button>
+      <button class="chip" type="button" data-rule="30">30 · Chaos</button>
+      <button class="chip" type="button" data-rule="90">90 · Sierpinski</button>
+      <button class="chip" type="button" data-rule="184">184 · Traffic</button>
+      <button class="chip" type="button" data-rule="73">73 · Walls</button>
+    </div>
+
+    <div class="panel-row" style="margin-top:4px;"><label>Initial seed</label><span id="val-seed">Random Soup</span></div>
+    <div class="panel-chips" id="seed-chips">
+      <button class="chip" type="button" data-seed="single">Single Pixel</button>
+      <button class="chip active" type="button" data-seed="random">Random Soup</button>
+    </div>
+
+    <div class="panel-row" style="margin-top:4px;"><label for="sl-speed">Scroll speed</label><span id="val-speed">1.0&times;</span></div>
+    <input id="sl-speed" type="range" min="0.25" max="4.0" step="0.25" value="1.0" />
+
+    <div class="panel-row" style="margin-top:4px;"><label>8-bit rule table</label><span id="val-bits">01101110</span></div>
+    <div class="rule-grid" id="rule-grid"></div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click or drag to inject a seed burst · double-click to cycle classic rules</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chladni Wave Nodes — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #fcd34d; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Chladni Wave Nodes</h1>
+        <span class="subtitle" id="demo-meta">Mode 3:5 · 7,000 grains · Settled 88%</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">Thousands of fine sand grains bounce on a vibrating metal plate. Wherever standing-wave amplitude is high, grains leap wildly; along silent nodal lines where waves cancel out, grains settle into razor-sharp geometric mandalas.</p>
+
+    <div class="panel-row"><label for="sl-n">Harmonic mode n</label><span id="val-n">3</span></div>
+    <input id="sl-n" type="range" min="1" max="8" step="1" value="3" />
+
+    <div class="panel-row"><label for="sl-m">Harmonic mode m</label><span id="val-m">5</span></div>
+    <input id="sl-m" type="range" min="1" max="8" step="1" value="5" />
+
+    <div class="panel-row"><label for="sl-amp">Vibration amplitude</label><span id="val-amp">1.00</span></div>
+    <input id="sl-amp" type="range" min="0.25" max="1.60" step="0.05" value="1.00" />
+
+    <div class="panel-row"><label>Resonance presets</label></div>
+    <div class="panel-chips" id="preset-chips">
+      <button class="chip active" type="button" data-n="3" data-m="5">Classic 3:5</button>
+      <button class="chip" type="button" data-n="2" data-m="7">Star 2:7</button>
+      <button class="chip" type="button" data-n="4" data-m="7">Lattice 4:7</button>
+      <button class="chip" type="button" data-n="5" data-m="8">Mandala 5:8</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Scatter</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click or drag across the plate to scatter sand and watch it snap back to the nodal lines</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Differential Growth — Emergence</title>
+  <link rel="stylesheet" href="../shared/demo.css" />
+  <style>:root { --accent: #f472b6; }</style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <header class="hud-top">
+    <div class="hud-left">
+      <a class="back-btn" href="../index.html">&larr; Gallery</a>
+      <div class="brand">
+        <h1>Differential Growth</h1>
+        <span class="subtitle" id="demo-meta">Lichen Ring · 0 nodes</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="btn-panel" class="icon-btn" type="button" aria-label="Toggle controls" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"></line><circle cx="9" cy="6" r="2"></circle>
+          <line x1="4" y1="12" x2="20" y2="12"></line><circle cx="15" cy="12" r="2"></circle>
+          <line x1="4" y1="18" x2="20" y2="18"></line><circle cx="11" cy="18" r="2"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="control-panel" class="panel" hidden>
+    <p class="panel-note">A closed chain of elastic nodes divides wherever edges stretch, while every node repels nearby neighbors. With no blueprint, the soft growing margin buckles into ruffled leaves, lichen, and brain-cortex folds.</p>
+
+    <div class="panel-row"><label for="sl-repel">Repulsion radius</label><span id="val-repel">24</span></div>
+    <input id="sl-repel" type="range" min="14" max="40" step="1" value="24" />
+
+    <div class="panel-row"><label for="sl-growth">Growth speed</label><span id="val-growth">6</span></div>
+    <input id="sl-growth" type="range" min="1" max="10" step="1" value="6" />
+
+    <div class="panel-row"><label>Preset</label></div>
+    <div class="panel-chips" id="preset-chips">
+      <button class="chip active" type="button" data-preset="coral">Lichen Ring</button>
+      <button class="chip" type="button" data-preset="multi">Multi-Seed</button>
+      <button class="chip" type="button" data-preset="constricted">Constricted</button>
+    </div>
+
+    <div class="panel-footer">
+      <button id="btn-reset" class="pill-action" type="button">Reset</button>
+      <button id="btn-pause" class="pill-action" type="button">Pause</button>
+    </div>
+  </aside>
+
+  <div id="gesture-hint" class="gesture-hint">Click to plant a new growing ring · Drag to gently sculpt the membrane</div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
