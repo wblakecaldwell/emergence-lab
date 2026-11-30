@@ -77,6 +77,7 @@ body {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  min-width: 0;
 }
 
 .back-btn {
@@ -94,6 +95,7 @@ body {
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: var(--shadow);
@@ -645,46 +647,11 @@ html[data-theme="sumie"] .demo-guide-try-badge {
   background: rgba(28, 26, 23, 0.06);
 }
 
-@media (max-width: 640px) {
-  .hud-top {
-    top: 12px;
-    left: 12px;
-    right: 12px;
-  }
-
-  .demo-guide {
-    top: 62px;
-    left: 12px;
-    width: calc(100vw - 24px);
-    max-width: 320px;
-    max-height: calc(100vh - 150px);
-  }
-
-  .demo-guide.is-collapsed {
-    width: 188px;
-  }
-
-  .theme-dock {
-    bottom: 14px;
-    max-width: calc(100vw - 24px);
-    overflow-x: auto;
-  }
-
-  .theme-btn {
-    padding: 7px 11px;
-    font-size: 0.74rem;
-  }
-
-  .gesture-hint {
-    bottom: 68px;
-    font-size: 0.7rem;
-  }
-}
-
 .tour-nav {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
 }
 
 .tour-btn {
@@ -700,6 +667,8 @@ html[data-theme="sumie"] .demo-guide-try-badge {
   font-size: 0.76rem;
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -723,4 +692,99 @@ html[data-theme="sumie"] .demo-guide-try-badge {
 .tour-btn.is-surprise:hover {
   background: rgba(243, 181, 98, 0.26);
   border-color: rgba(243, 181, 98, 0.72);
+}
+
+@media (max-width: 640px) {
+  .hud-top {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .hud-left {
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.05rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .brand .subtitle {
+    font-size: 0.64rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .top-actions {
+    width: 100%;
+    gap: 6px;
+  }
+
+  .tour-nav {
+    margin-right: auto;
+    gap: 5px;
+  }
+
+  .back-btn,
+  .tour-btn {
+    height: 32px;
+    padding: 0 10px;
+    font-size: 0.72rem;
+  }
+
+  .tour-btn.is-surprise {
+    padding: 0 9px;
+    font-size: 0.8rem;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+
+  .demo-guide {
+    top: 94px;
+    left: 12px;
+    width: calc(100vw - 24px);
+    max-width: 320px;
+    max-height: calc(100vh - 182px);
+  }
+
+  .demo-guide.is-collapsed {
+    width: 188px;
+  }
+
+  .panel {
+    top: 94px;
+  }
+
+  .theme-dock {
+    bottom: 14px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+  }
+
+  .theme-btn {
+    padding: 7px 11px;
+    font-size: 0.74rem;
+  }
+
+  .gesture-hint {
+    bottom: 68px;
+    font-size: 0.7rem;
+  }
 }
