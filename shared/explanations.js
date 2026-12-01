@@ -1,5 +1,5 @@
 /**
- * Curated field-note explanations for all 36 Emergence simulations.
+ * Curated field-note explanations for all 38 Emergence simulations.
  * Each entry explains what is happening, the local rule, the emergent result, how to experiment,
  * and a recommended Wikipedia article for deeper reading.
  */
@@ -390,6 +390,29 @@ export const EXPLANATIONS = {
     wiki: {
       label: 'Elementary cellular automaton',
       url: 'https://en.wikipedia.org/wiki/Elementary_cellular_automaton',
+    },
+  },
+  'rhythmic-applause': {
+    category: 'Crowds & Society',
+    headline: 'From thunderous chaos to unison—and back',
+    summary:
+      'After a great concert, chaotic applause suddenly snaps into synchronized rhythmic clapping—then mysteriously dissolves back into noise. Physicists found audiences spontaneously halve their clapping tempo to narrow frequency spread so weak neighbor coupling can lock everyone in phase, until rising enthusiasm speeds them back up.',
+    rule: 'Clap at your natural tempo and nudge your phase slightly toward loud claps from nearby audience members.',
+    emergence: 'Spontaneous phase-locking into synchronized hall-wide applause waves and tempo-driven sync/chaos transitions.',
+    tryIt: 'Toggle between Sync Tempo and Fast Enthusiasm, or turn Sound On to hear the hall lock into rhythm.',
+    wiki: { label: 'Applause', url: 'https://en.wikipedia.org/wiki/Applause' },
+  },
+  'convection-cells': {
+    category: 'Physics & Criticality',
+    headline: 'Boiling order out of a flat layer of heat',
+    summary:
+      'Heat a shallow fluid evenly from below and cool it from above. At low heat, warmth simply conducts upward in stillness; past a critical buoyancy threshold, the flat state breaks symmetry and organizes into rhythmic rising plumes and counter-rotating Rayleigh–Bénard convection rolls.',
+    rule: 'Advect velocity and temperature locally while applying upward buoyancy proportional to local heat.',
+    emergence: 'Self-organized thermal plumes, mushroom caps, and steady rolling convection cells.',
+    tryIt: 'Drag across the tank to inject rising hot plumes, or switch to Cool or Stir in controls.',
+    wiki: {
+      label: 'Rayleigh–Bénard convection',
+      url: 'https://en.wikipedia.org/wiki/Rayleigh%E2%80%93B%C3%A9nard_convection',
     },
   },
 };

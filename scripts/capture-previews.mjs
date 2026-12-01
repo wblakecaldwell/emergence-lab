@@ -58,6 +58,8 @@ const WARMUP_MS = {
   'rolling-swarm': 1800,
   'braitenberg-vehicles': 1800,
   'elementary-ca': 1600,
+  'rhythmic-applause': 2200,
+  'convection-cells': 2200,
 };
 
 const MIME = {

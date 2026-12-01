@@ -287,4 +287,20 @@ export const DEMOS = [
     rule: 'Each 1D pixel updates from just the 3 pixels directly above it.',
     emergence: '8-bit rules spawn fractals, cryptographic chaos, and universal gliders.',
   },
+  {
+    slug: 'rhythmic-applause',
+    title: 'Rhythmic Applause',
+    category: 'Crowds & Society',
+    accent: '#f472b6',
+    rule: 'Clap at your natural tempo, nudging slightly toward loud nearby claps.',
+    emergence: 'Chaotic thunder locks into unison clapping, then breaks back into chaos.',
+  },
+  {
+    slug: 'convection-cells',
+    title: 'Rayleigh–Bénard Convection',
+    category: 'Physics & Criticality',
+    accent: '#f97316',
+    rule: 'Heat fluid from below and cool from above so warm buoyant plumes rise and sink.',
+    emergence: 'Self-organized rolling thermal vortices and rising mushroom plumes.',
+  },
 ];
