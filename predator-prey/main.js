@@ -74,8 +74,10 @@ function step() {
           nextGrid[i] = 0;
         }
       } else if (state === 3) {
-        // Fox starves if not feeding
-        if (Math.random() < 0.13) {
+        // Fox dies of old age / starvation. Foxes only reproduce when a neighboring
+        // rabbit samples them (~0.42/8 per rabbit neighbor per step), so this rate
+        // must stay low or foxes go extinct within a few hundred steps (0.13 did).
+        if (Math.random() < 0.025) {
           nextGrid[i] = 0;
         }
       }
